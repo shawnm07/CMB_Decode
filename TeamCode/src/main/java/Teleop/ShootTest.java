@@ -66,7 +66,7 @@ public class ShootTest extends LinearOpMode {
 
             //FlyWheel
             FlyWheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-            FlyWheel.setDirection(DcMotor.Direction.REVERSE);
+            FlyWheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
             telemetry.addData("Status", "Initialized");
             telemetry.update();
