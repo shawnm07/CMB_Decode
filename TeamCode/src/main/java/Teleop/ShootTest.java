@@ -19,7 +19,7 @@ public class ShootTest extends LinearOpMode {
         private DcMotor FL;
         private DcMotor BR;
         private DcMotor BL;
-        private CRServo Intake;
+        private DcMotor FlyWheel;
 
         double throttle;
         Orientation angles;
@@ -37,9 +37,10 @@ public class ShootTest extends LinearOpMode {
             FL = hardwareMap.get(DcMotor.class, "FL");
             BR = hardwareMap.get(DcMotor.class, "BR");
             BL = hardwareMap.get(DcMotor.class, "BL");
-            Intake = hardwareMap.get(CRServo.class, "Intake");
+            FlyWheel = hardwareMap.get(DcMotor.class, "FlyWheel");
 
             //motor initialization
+            //Drivetrain
             FL.setDirection(DcMotor.Direction.REVERSE);
             BL.setDirection(DcMotor.Direction.REVERSE);
 
@@ -62,6 +63,10 @@ public class ShootTest extends LinearOpMode {
                     RevHubOrientationOnRobot.LogoFacingDirection.LEFT,
                     RevHubOrientationOnRobot.UsbFacingDirection.UP));
             imu.initialize(parameters);
+
+            //FlyWheel
+            FlyWheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            FlyWheel.setDirection(DcMotor.Direction.REVERSE);
 
             telemetry.addData("Status", "Initialized");
             telemetry.update();
@@ -107,6 +112,13 @@ public class ShootTest extends LinearOpMode {
                 BL.setPower(powerBL);
                 FR.setPower(powerFR);
                 BR.setPower(powerBR);
+
+                if (gamepad1.b) {
+                    FlyWheel.setPower(1);
+                }
+                else {
+                    FlyWheel.setPower(0);
+                }
 
                 telemetry.addData("botHeading", botHeading);
                 telemetry.addData("throttle", throttle);
