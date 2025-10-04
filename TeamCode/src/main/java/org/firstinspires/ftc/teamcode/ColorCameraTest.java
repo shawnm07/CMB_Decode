@@ -11,11 +11,12 @@ import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.opencv.ImageRegion;
 import org.firstinspires.ftc.vision.opencv.PredominantColorProcessor;
 
-@Autonomous(name = "ColorSensorTest")
-public class ColorSensorTest extends LinearOpMode {
+@Autonomous(name = "ColorCameraTest")
+public class ColorCameraTest extends LinearOpMode {
 
     @Override
     public void runOpMode() {
+
         /*
          * - Focus the color sensor by defining a RegionOfInterest (ROI) which you want to inspect.
          *    This can be the entire frame, or a sub-region defined using:
@@ -45,6 +46,7 @@ public class ColorSensorTest extends LinearOpMode {
                         PredominantColorProcessor.Swatch.RED,
                         PredominantColorProcessor.Swatch.BLUE,
                         PredominantColorProcessor.Swatch.YELLOW,
+                        PredominantColorProcessor.Swatch.ORANGE,
                         PredominantColorProcessor.Swatch.BLACK,
                         PredominantColorProcessor.Swatch.WHITE)
                 .build();
