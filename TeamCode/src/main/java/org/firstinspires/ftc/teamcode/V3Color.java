@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
+import android.graphics.Color;
+
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.NormalizedRGBA;
@@ -23,6 +25,8 @@ public class V3Color {
 
     public DetectedColor getDetectedColor(Telemetry telemetry) {
         NormalizedRGBA colors = colorSensor.getNormalizedColors(); //return our enum values
+        float[] hsvValues = {0,0,0};
+        Color.colorToHSV(colors.toColor(), hsvValues);
 
         float normRed, normGreen, normBlue;
         normRed = colors.red / colors.alpha;
@@ -32,6 +36,11 @@ public class V3Color {
         telemetry.addData("red", normRed);
         telemetry.addData("green", normGreen);
         telemetry.addData("blue", normBlue);
+        telemetry.addData("hue", hsvValues[0]);
+        telemetry.addData("saturation", hsvValues[1]);
+        telemetry.addData("value", hsvValues[2]);
+
+
 
         //TODO: add if statements for specific colors added
         /*
