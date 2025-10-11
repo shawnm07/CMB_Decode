@@ -331,6 +331,9 @@ public class TeleopIntoTheDeep extends LinearOpMode {
 
 
             //old Hclaw
+
+
+
         /*if (gamepad2.right_bumper) {
             // open
             HSlideClaw.setPosition(0);
@@ -472,3 +475,4 @@ public class TeleopIntoTheDeep extends LinearOpMode {
         }
     }
 }
+

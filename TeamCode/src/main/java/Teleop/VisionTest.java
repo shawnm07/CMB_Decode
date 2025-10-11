@@ -3,6 +3,7 @@ package Teleop;
 import android.util.Size;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.vision.VisionPortal;
@@ -34,8 +35,18 @@ public class VisionTest extends LinearOpMode {
 
         while (!isStopRequested() && opModeIsActive()) {
 
-            if (tagProcessor.getDetections().size() > 0) {
+        if (tagProcessor.getDetections().size() > 0) {
                 AprilTagDetection tag = tagProcessor.getDetections().get(0);
+
+                if (tag.id == 21) {
+                    telemetry.addData ("Pattern", "GPP");
+                } else if (tag.id == 22) {
+                    telemetry.addData ("Pattern", "PGP");
+                } else if (tag.id == 23) {
+                    telemetry.addData ("Pattern", "PPG");
+                } else {
+                    telemetry.addData ("Pattern", "none");
+                }
 
                 telemetry.addData("x", tag.ftcPose.x);
                 telemetry.addData("y", tag.ftcPose.y);
@@ -43,9 +54,11 @@ public class VisionTest extends LinearOpMode {
                 telemetry.addData("roll", tag.ftcPose.roll);
                 telemetry.addData("pitch", tag.ftcPose.pitch);
                 telemetry.addData("yaw", tag.ftcPose.yaw);
+                telemetry.addData("ID", tag.id);
             }
 
             telemetry.update();
         }
     }
 }
+

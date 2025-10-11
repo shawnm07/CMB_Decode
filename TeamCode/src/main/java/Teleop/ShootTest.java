@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.hardware.Servo;
 
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -20,6 +21,7 @@ public class ShootTest extends LinearOpMode {
         private DcMotor BR;
         private DcMotor BL;
         private DcMotor FlyWheel;
+        private Servo Servo1;
 
         double throttle;
         Orientation angles;
@@ -38,6 +40,7 @@ public class ShootTest extends LinearOpMode {
             BR = hardwareMap.get(DcMotor.class, "BR");
             BL = hardwareMap.get(DcMotor.class, "BL");
             FlyWheel = hardwareMap.get(DcMotor.class, "FlyWheel");
+            Servo1 = hardwareMap.get(Servo.class, "Servo1");
 
             //motor initialization
             //Drivetrain
@@ -64,9 +67,10 @@ public class ShootTest extends LinearOpMode {
                     RevHubOrientationOnRobot.UsbFacingDirection.UP));
             imu.initialize(parameters);
 
-            //FlyWheel
             FlyWheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             FlyWheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+            Servo1.setPosition(0);
 
             telemetry.addData("Status", "Initialized");
             telemetry.update();
@@ -118,6 +122,12 @@ public class ShootTest extends LinearOpMode {
                 }
                 else {
                     FlyWheel.setPower(0);
+                }
+
+                if (gamepad1.dpad_left) {
+                    Servo1.setPosition(1);
+                } else if (gamepad1.dpad_right) {
+                    Servo1.setPosition(0);
                 }
 
                 telemetry.addData("botHeading", botHeading);
