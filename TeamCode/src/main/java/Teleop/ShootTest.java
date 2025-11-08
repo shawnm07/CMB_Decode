@@ -118,12 +118,12 @@ public class ShootTest extends LinearOpMode {
                 BR.setPower(powerBR);
 
                 if (gamepad1.b) {
-                    FlyWheel.setPower(1); // far zone
+                    FlyWheel.setPower(1); // far zone best
                 }
                 else if (gamepad1.a) {
-                    FlyWheel.setPower(0.55); // close zone corner
+                    FlyWheel.setPower(0.57); // close zone corner best
                 } else if (gamepad1.x) {
-                        FlyWheel.setPower(0.45); // close zone corner
+                        FlyWheel.setPower(0.45); // doesn't work
                 } else {
                     FlyWheel.setPower(0);
                 }
