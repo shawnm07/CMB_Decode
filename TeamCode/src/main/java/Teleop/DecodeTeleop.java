@@ -3,17 +3,17 @@ package Teleop;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
-import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.CRServo;
 
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Orientation;
 
 @TeleOp
-public class ShootTest extends LinearOpMode {
+public class DecodeTeleop extends LinearOpMode {
 
         private IMU imu;
         private DcMotor FR;
@@ -21,7 +21,9 @@ public class ShootTest extends LinearOpMode {
         private DcMotor BR;
         private DcMotor BL;
         private DcMotor FlyWheel;
-        private Servo Servo1;
+        private DcMotor Intake;
+        private CRServo SorterLeft;
+        private CRServo SorterRight;
 
         double throttle;
         Orientation angles;
@@ -40,7 +42,9 @@ public class ShootTest extends LinearOpMode {
             BR = hardwareMap.get(DcMotor.class, "BR");
             BL = hardwareMap.get(DcMotor.class, "BL");
             FlyWheel = hardwareMap.get(DcMotor.class, "FlyWheel");
-//            Servo1 = hardwareMap.get(Servo.class, "Servo1");
+            Intake = hardwareMap.get(DcMotor.class, "Intake");
+            SorterLeft = hardwareMap.get(CRServo.class, "SorterLeft");
+            SorterRight = hardwareMap.get(CRServo.class, "SorterRight");
 
             //motor initialization
             //Drivetrain
@@ -67,10 +71,17 @@ public class ShootTest extends LinearOpMode {
                     RevHubOrientationOnRobot.UsbFacingDirection.UP));
             imu.initialize(parameters);
 
-            FlyWheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            //FlyWheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            FlyWheel.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            FlyWheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
             FlyWheel.setDirection(DcMotor.Direction.REVERSE);
 
-//            Servo1.setPosition(0);
+            Intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            Intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            Intake.setDirection(DcMotor.Direction.REVERSE);
+
+            SorterLeft.setDirection(CRServo.Direction.REVERSE);
+            SorterRight.setDirection(CRServo.Direction.REVERSE);
 
             telemetry.addData("Status", "Initialized");
             telemetry.update();
@@ -117,17 +128,38 @@ public class ShootTest extends LinearOpMode {
                 FR.setPower(powerFR);
                 BR.setPower(powerBR);
 
-                if (gamepad1.b) {
+                if (gamepad2.x) {
                     FlyWheel.setPower(1); // far zone best
                 }
-                else if (gamepad1.a) {
+                else if (gamepad2.a) {
                     FlyWheel.setPower(0.57); // close zone corner best
-                } else if (gamepad1.x) {
+                } else if (gamepad2.b) {
                         FlyWheel.setPower(0.45); // doesn't work
                 } else {
                     FlyWheel.setPower(0);
                 }
-//
+
+                if (gamepad2.dpad_up) {
+                    Intake.setPower(0.8); //intake on
+                } else if (gamepad2.dpad_left) {
+                    Intake.setPower(0.5);
+                } else if (gamepad2.dpad_down) {
+                        Intake.setPower(0.3); //intake on
+                } else {
+                    Intake.setPower(0); //intake off
+                }
+
+                if (gamepad2.left_bumper) {
+                    SorterLeft.setPower(1); //sorter in
+                    SorterRight.setPower(1);
+                } else if (gamepad2.right_bumper) {
+                    SorterLeft.setPower(-1); //sorter reverse
+                    SorterRight.setPower(-1);
+                } else {
+                    SorterLeft.setPower(0); //sorter 0ff
+                    SorterRight.setPower(0);
+                }
+
 //                if (gamepad1.dpad_left) {
 //                    Servo1.setPosition(1);
 //                } else if (gamepad1.dpad_right) {
@@ -136,10 +168,11 @@ public class ShootTest extends LinearOpMode {
 
                 telemetry.addData("botHeading", botHeading);
                 telemetry.addData("throttle", throttle);
-                telemetry.addData("Left Encoder", FL.getCurrentPosition());
-                telemetry.addData("Right Encoder", FR.getCurrentPosition());
-                telemetry.addData("BR FAKE Middle Encoder", BR.getCurrentPosition());
-                telemetry.addData("BL REAL Middle Encoder", BL.getCurrentPosition());
+                telemetry.addData("TPR", FlyWheel.getMotorType().getTicksPerRev());
+                telemetry.addData("FL pose", FL.getCurrentPosition());
+                telemetry.addData("FR pose", FR.getCurrentPosition());
+                telemetry.addData("BR pose", BR.getCurrentPosition());
+                telemetry.addData("BL pose", BL.getCurrentPosition());
                 telemetry.update();
             }
         }
