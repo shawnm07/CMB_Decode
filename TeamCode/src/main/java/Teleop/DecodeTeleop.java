@@ -74,7 +74,7 @@ public class DecodeTeleop extends LinearOpMode {
             Intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             Intake.setDirection(DcMotor.Direction.REVERSE);
 
-            SorterLeft.setDirection(CRServo.Direction.REVERSE);
+            //SorterLeft.setDirection(CRServo.Direction.REVERSE);
             SorterRight.setDirection(CRServo.Direction.REVERSE);
 
             telemetry.addData("Status", "Initialized");
@@ -124,6 +124,7 @@ public class DecodeTeleop extends LinearOpMode {
                 FR.setPower(powerFR);
                 BR.setPower(powerBR);
 
+                //FLYWHEEL
                 if (gamepad2.x) {
                     FlyWheel.setPower(1); // far zone best
                 }
@@ -135,6 +136,7 @@ public class DecodeTeleop extends LinearOpMode {
                     FlyWheel.setPower(0);
                 }
 
+                //INTAKE
                 if (gamepad2.dpad_up) {
                     Intake.setPower(0.8); //intake on
                 } else if (gamepad2.dpad_left) {
@@ -145,6 +147,7 @@ public class DecodeTeleop extends LinearOpMode {
                     Intake.setPower(0); //intake off
                 }
 
+                //SORTER
                 if (gamepad2.left_bumper) {
                     SorterLeft.setPower(1); //sorter in
                     SorterRight.setPower(1);

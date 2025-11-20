@@ -47,6 +47,7 @@ public class limelightTest extends OpMode {
         if ((llr != null)&&( llr.isValid())){
             telemetry.addData("tx", llr.getTx());
             telemetry.addData("ty", llr.getTy());
+            telemetry.addData("ty", llr.getBotpose());
         }
 
     }
