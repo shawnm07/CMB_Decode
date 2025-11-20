@@ -1,16 +1,20 @@
 package Teleop;
 
+import static org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit.MM;
+
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.CRServo;
 
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Orientation;
 
 @TeleOp
@@ -25,6 +29,8 @@ public class DecodeTeleop extends LinearOpMode {
         private DcMotor Intake;
         private CRServo SorterLeft;
         private CRServo SorterRight;
+
+        private DistanceSensor DS;
 
         double throttle;
         Orientation angles;
@@ -41,6 +47,7 @@ public class DecodeTeleop extends LinearOpMode {
             Intake = hardwareMap.get(DcMotor.class, "Intake");
             SorterLeft = hardwareMap.get(CRServo.class, "SorterLeft");
             SorterRight = hardwareMap.get(CRServo.class, "SorterRight");
+            DS = hardwareMap.get(DistanceSensor.class, "DistanceSensor");
 
             FL.setDirection(DcMotor.Direction.REVERSE);
             BL.setDirection(DcMotor.Direction.REVERSE);
@@ -86,6 +93,12 @@ public class DecodeTeleop extends LinearOpMode {
                 telemetry.addData("Status", "Running");
 
                 throttle = 0.35;
+
+                if (DS.getDistance(MM) < 100) {
+                    SorterLeft.setPower(0);
+                    SorterRight.setPower(0);
+                }
+
 
                 if (gamepad1.left_bumper) {
                     throttle = 0.35;
@@ -139,7 +152,7 @@ public class DecodeTeleop extends LinearOpMode {
                 } else if (gamepad2.dpad_left) {
                     Intake.setPower(0.5); //intake on BEST
                 } else if (gamepad2.dpad_down) {
-                        Intake.setPower(0.3); //intake on
+                        Intake.setPower(-0.8); //intake on
                 } else {
                     Intake.setPower(0);
                 }
@@ -159,6 +172,7 @@ public class DecodeTeleop extends LinearOpMode {
                 telemetry.addData("botHeading", botHeading);
                 telemetry.addData("throttle", throttle);
                 telemetry.addData("speedRPM", speedRPM);
+                telemetry.addData("Distance Sensor: ", DS.getDistance(MM));
                 telemetry.addData("FL pose", FL.getCurrentPosition());
                 telemetry.addData("FR pose", FR.getCurrentPosition());
                 telemetry.addData("BR pose", BR.getCurrentPosition());
