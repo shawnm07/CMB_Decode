@@ -1,5 +1,7 @@
 package Teleop;
 
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -25,17 +27,16 @@ public class AimingTest extends LinearOpMode {
     private DcMotor Intake;
     private CRServo SorterLeft;
     private CRServo SorterRight;
+    private Limelight3A ll;
 
     double throttle;
+    double aimthresh = 0.5;
     Orientation angles;
 
     @Override
     public void runOpMode() {
 
-        boolean Last_Value_of_1Y;
-        boolean Last_Value_of_2Y;
-
-        double tolerance = 1e-6;
+        ll.start();
 
         imu = hardwareMap.get(IMU.class, "imu");
         FR = hardwareMap.get(DcMotor.class, "FR");
@@ -46,6 +47,10 @@ public class AimingTest extends LinearOpMode {
         Intake = hardwareMap.get(DcMotor.class, "Intake");
         SorterLeft = hardwareMap.get(CRServo.class, "SorterLeft");
         SorterRight = hardwareMap.get(CRServo.class, "SorterRight");
+
+        //ll
+        ll = hardwareMap.get(Limelight3A.class, "limelight");
+        ll.pipelineSwitch(0);
 
         //motor initialization
         //Drivetrain
@@ -79,7 +84,7 @@ public class AimingTest extends LinearOpMode {
         Intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         Intake.setDirection(DcMotor.Direction.REVERSE);
 
-        SorterLeft.setDirection(CRServo.Direction.REVERSE);
+        //SorterLeft.setDirection(CRServo.Direction.REVERSE);
         SorterRight.setDirection(CRServo.Direction.REVERSE);
 
         telemetry.addData("Status", "Initialized");
@@ -91,7 +96,10 @@ public class AimingTest extends LinearOpMode {
 
         while (opModeIsActive()) {
 
+
             telemetry.addData("Status", "Running");
+
+            LLResult llr = ll.getLatestResult();
 
             throttle = 0.35;
 
@@ -129,6 +137,7 @@ public class AimingTest extends LinearOpMode {
             FR.setPower(powerFR);
             BR.setPower(powerBR);
 
+            //FLYWHEEL
             if (gamepad2.x) {
                 FlyWheel.setPower(1); // far zone best
             }
@@ -140,6 +149,7 @@ public class AimingTest extends LinearOpMode {
                 FlyWheel.setPower(0);
             }
 
+            //INTAKE
             if (gamepad2.dpad_up) {
                 Intake.setPower(0.8); //intake on
             } else if (gamepad2.dpad_left) {
@@ -150,6 +160,7 @@ public class AimingTest extends LinearOpMode {
                 Intake.setPower(0); //intake off
             }
 
+            //SORTER
             if (gamepad2.left_bumper) {
                 SorterLeft.setPower(1); //sorter in
                 SorterRight.setPower(1);
@@ -160,6 +171,36 @@ public class AimingTest extends LinearOpMode {
                 SorterLeft.setPower(0); //sorter 0ff
                 SorterRight.setPower(0);
             }
+
+            if (gamepad1.b) {
+                if(llr!=null&&llr.isValid()){
+                    if (Math.abs(llr.getTx())==llr.getTx()){
+                        while (llr.getTx() > aimthresh) {
+                            FL.setPower(-0.3); //used to be -0.5, 0.3, 1
+                            BL.setPower(-0.3);
+                            FR.setPower(0.3);
+                            BR.setPower(0.3);
+                        }
+                    } else {
+                        while (llr.getTx() < aimthresh) {
+                            FL.setPower(0.3); //used to be -0.5, 0.3, 1
+                            BL.setPower(0.3);
+                            FR.setPower(-0.3);
+                            BR.setPower(-0.3);
+                        }
+                    }
+                    FL.setPower(0); //used to be -0.5, 0.3, 1
+                    BL.setPower(0);
+                    FR.setPower(0);
+                    BR.setPower(0);
+                }
+            }
+
+//                if (gamepad1.dpad_left) {
+//                    Servo1.setPosition(1);
+//                } else if (gamepad1.dpad_right) {
+//                    Servo1.setPosition(0);
+//                }
 
             telemetry.addData("botHeading", botHeading);
             telemetry.addData("throttle", throttle);
