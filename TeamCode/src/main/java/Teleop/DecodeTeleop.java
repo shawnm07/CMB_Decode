@@ -4,6 +4,7 @@ import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -20,7 +21,7 @@ public class DecodeTeleop extends LinearOpMode {
         private DcMotor FL;
         private DcMotor BR;
         private DcMotor BL;
-        private DcMotor FlyWheel;
+        private DcMotorEx FlyWheel;
         private DcMotor Intake;
         private CRServo SorterLeft;
         private CRServo SorterRight;
@@ -41,7 +42,7 @@ public class DecodeTeleop extends LinearOpMode {
             FL = hardwareMap.get(DcMotor.class, "FL");
             BR = hardwareMap.get(DcMotor.class, "BR");
             BL = hardwareMap.get(DcMotor.class, "BL");
-            FlyWheel = hardwareMap.get(DcMotor.class, "FlyWheel");
+            FlyWheel = hardwareMap.get(DcMotorEx.class, "FlyWheel");
             Intake = hardwareMap.get(DcMotor.class, "Intake");
             SorterLeft = hardwareMap.get(CRServo.class, "SorterLeft");
             SorterRight = hardwareMap.get(CRServo.class, "SorterRight");
@@ -72,9 +73,9 @@ public class DecodeTeleop extends LinearOpMode {
             imu.initialize(parameters);
 
             //FlyWheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-            FlyWheel.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-            FlyWheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-            FlyWheel.setDirection(DcMotor.Direction.REVERSE);
+            FlyWheel.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+            FlyWheel.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+            FlyWheel.setDirection(DcMotorEx.Direction.REVERSE);
 
             Intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             Intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -123,6 +124,8 @@ public class DecodeTeleop extends LinearOpMode {
                 double powerFR = ((rotY - rotX - rx) / denominator) * throttle;
                 double powerBR = ((rotY + rotX - rx) / denominator) * throttle;
 
+                double speedRPM = FlyWheel.getVelocity() / FlyWheel.getMotorType().getTicksPerRev() * 60;
+
                 FL.setPower(powerFL);
                 BL.setPower(powerBL);
                 FR.setPower(powerFR);
@@ -168,7 +171,7 @@ public class DecodeTeleop extends LinearOpMode {
 
                 telemetry.addData("botHeading", botHeading);
                 telemetry.addData("throttle", throttle);
-                telemetry.addData("TPR", FlyWheel.getMotorType().getTicksPerRev());
+                telemetry.addData("speedRPM", speedRPM);
                 telemetry.addData("FL pose", FL.getCurrentPosition());
                 telemetry.addData("FR pose", FR.getCurrentPosition());
                 telemetry.addData("BR pose", BR.getCurrentPosition());
