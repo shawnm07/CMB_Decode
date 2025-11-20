@@ -1,5 +1,7 @@
 package Teleop;
 
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -25,12 +27,16 @@ public class DecodeTeleop extends LinearOpMode {
         private DcMotor Intake;
         private CRServo SorterLeft;
         private CRServo SorterRight;
+        private Limelight3A ll;
 
         double throttle;
+        double aimthresh = 0.5;
         Orientation angles;
 
         @Override
         public void runOpMode() {
+
+            ll.start();
 
             imu = hardwareMap.get(IMU.class, "imu");
             FR = hardwareMap.get(DcMotor.class, "FR");
@@ -41,6 +47,10 @@ public class DecodeTeleop extends LinearOpMode {
             Intake = hardwareMap.get(DcMotor.class, "Intake");
             SorterLeft = hardwareMap.get(CRServo.class, "SorterLeft");
             SorterRight = hardwareMap.get(CRServo.class, "SorterRight");
+
+            //ll
+            ll = hardwareMap.get(Limelight3A.class, "limelight");
+            ll.pipelineSwitch(0);
 
             //motor initialization
             //Drivetrain
@@ -86,7 +96,10 @@ public class DecodeTeleop extends LinearOpMode {
 
             while (opModeIsActive()) {
 
+
                 telemetry.addData("Status", "Running");
+
+                LLResult llr = ll.getLatestResult();
 
                 throttle = 0.35;
 
@@ -157,6 +170,30 @@ public class DecodeTeleop extends LinearOpMode {
                 } else {
                     SorterLeft.setPower(0); //sorter 0ff
                     SorterRight.setPower(0);
+                }
+
+                if (gamepad1.b) {
+                    if(llr!=null&&llr.isValid()){
+                        if (Math.abs(llr.getTx())==llr.getTx()){
+                            while (llr.getTx() > aimthresh) {
+                                FL.setPower(-0.3); //used to be -0.5, 0.3, 1
+                                BL.setPower(-0.3);
+                                FR.setPower(0.3);
+                                BR.setPower(0.3);
+                            }
+                        } else {
+                            while (llr.getTx() < aimthresh) {
+                                FL.setPower(0.3); //used to be -0.5, 0.3, 1
+                                BL.setPower(0.3);
+                                FR.setPower(-0.3);
+                                BR.setPower(-0.3);
+                            }
+                        }
+                        FL.setPower(0); //used to be -0.5, 0.3, 1
+                        BL.setPower(0);
+                        FR.setPower(0);
+                        BR.setPower(0);
+                    }
                 }
 
 //                if (gamepad1.dpad_left) {
