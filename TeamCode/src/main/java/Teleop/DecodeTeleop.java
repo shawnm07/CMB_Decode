@@ -42,8 +42,6 @@ public class DecodeTeleop extends LinearOpMode {
             SorterLeft = hardwareMap.get(CRServo.class, "SorterLeft");
             SorterRight = hardwareMap.get(CRServo.class, "SorterRight");
 
-            //motor initialization
-            //Drivetrain
             FL.setDirection(DcMotor.Direction.REVERSE);
             BL.setDirection(DcMotor.Direction.REVERSE);
 
@@ -74,7 +72,6 @@ public class DecodeTeleop extends LinearOpMode {
             Intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             Intake.setDirection(DcMotor.Direction.REVERSE);
 
-            //SorterLeft.setDirection(CRServo.Direction.REVERSE);
             SorterRight.setDirection(CRServo.Direction.REVERSE);
 
             telemetry.addData("Status", "Initialized");
@@ -126,12 +123,12 @@ public class DecodeTeleop extends LinearOpMode {
 
                 //FLYWHEEL
                 if (gamepad2.x) {
-                    FlyWheel.setPower(1); // far zone best
+                    FlyWheel.setPower(1); //far zone best
                 }
                 else if (gamepad2.a) {
-                    FlyWheel.setPower(0.57); // close zone corner best
+                    FlyWheel.setPower(0.57); //close zone corner best
                 } else if (gamepad2.b) {
-                        FlyWheel.setPower(0.45); // doesn't work
+                        FlyWheel.setPower(0.45); //close zone closer doesn't work
                 } else {
                     FlyWheel.setPower(0);
                 }
@@ -140,11 +137,11 @@ public class DecodeTeleop extends LinearOpMode {
                 if (gamepad2.dpad_up) {
                     Intake.setPower(0.8); //intake on
                 } else if (gamepad2.dpad_left) {
-                    Intake.setPower(0.5);
+                    Intake.setPower(0.5); //intake on BEST
                 } else if (gamepad2.dpad_down) {
                         Intake.setPower(0.3); //intake on
                 } else {
-                    Intake.setPower(0); //intake off
+                    Intake.setPower(0);
                 }
 
                 //SORTER
@@ -155,15 +152,9 @@ public class DecodeTeleop extends LinearOpMode {
                     SorterLeft.setPower(-1); //sorter reverse
                     SorterRight.setPower(-1);
                 } else {
-                    SorterLeft.setPower(0); //sorter 0ff
+                    SorterLeft.setPower(0);
                     SorterRight.setPower(0);
                 }
-
-//                if (gamepad1.dpad_left) {
-//                    Servo1.setPosition(1);
-//                } else if (gamepad1.dpad_right) {
-//                    Servo1.setPosition(0);
-//                }
 
                 telemetry.addData("botHeading", botHeading);
                 telemetry.addData("throttle", throttle);
