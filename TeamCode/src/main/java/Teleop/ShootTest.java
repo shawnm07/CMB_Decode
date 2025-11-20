@@ -40,7 +40,7 @@ public class ShootTest extends LinearOpMode {
             BR = hardwareMap.get(DcMotor.class, "BR");
             BL = hardwareMap.get(DcMotor.class, "BL");
             FlyWheel = hardwareMap.get(DcMotor.class, "FlyWheel");
-            Servo1 = hardwareMap.get(Servo.class, "Servo1");
+//            Servo1 = hardwareMap.get(Servo.class, "Servo1");
 
             //motor initialization
             //Drivetrain
@@ -68,9 +68,9 @@ public class ShootTest extends LinearOpMode {
             imu.initialize(parameters);
 
             FlyWheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-            FlyWheel.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            FlyWheel.setDirection(DcMotor.Direction.REVERSE);
 
-            Servo1.setPosition(0);
+//            Servo1.setPosition(0);
 
             telemetry.addData("Status", "Initialized");
             telemetry.update();
@@ -118,17 +118,21 @@ public class ShootTest extends LinearOpMode {
                 BR.setPower(powerBR);
 
                 if (gamepad1.b) {
-                    FlyWheel.setPower(1);
+                    FlyWheel.setPower(1); // far zone best
                 }
-                else {
+                else if (gamepad1.a) {
+                    FlyWheel.setPower(0.57); // close zone corner best
+                } else if (gamepad1.x) {
+                        FlyWheel.setPower(0.45); // doesn't work
+                } else {
                     FlyWheel.setPower(0);
                 }
-
-                if (gamepad1.dpad_left) {
-                    Servo1.setPosition(1);
-                } else if (gamepad1.dpad_right) {
-                    Servo1.setPosition(0);
-                }
+//
+//                if (gamepad1.dpad_left) {
+//                    Servo1.setPosition(1);
+//                } else if (gamepad1.dpad_right) {
+//                    Servo1.setPosition(0);
+//                }
 
                 telemetry.addData("botHeading", botHeading);
                 telemetry.addData("throttle", throttle);
