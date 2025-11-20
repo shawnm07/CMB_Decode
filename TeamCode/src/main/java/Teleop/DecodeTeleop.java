@@ -72,9 +72,7 @@ public class DecodeTeleop extends LinearOpMode {
                     RevHubOrientationOnRobot.UsbFacingDirection.UP));
             imu.initialize(parameters);
 
-            //FlyWheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-            FlyWheel.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
-            FlyWheel.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+            FlyWheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             FlyWheel.setDirection(DcMotorEx.Direction.REVERSE);
 
             Intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
