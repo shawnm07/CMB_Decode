@@ -32,11 +32,6 @@ public class DecodeTeleop extends LinearOpMode {
         @Override
         public void runOpMode() {
 
-            boolean Last_Value_of_1Y;
-            boolean Last_Value_of_2Y;
-
-            double tolerance = 1e-6;
-
             imu = hardwareMap.get(IMU.class, "imu");
             FR = hardwareMap.get(DcMotor.class, "FR");
             FL = hardwareMap.get(DcMotor.class, "FL");
