@@ -25,9 +25,15 @@ public class DecodeTeleop extends LinearOpMode {
         private DcMotor Intake;
         private CRServo SorterLeft;
         private CRServo SorterRight;
-
+        private DcMotor Indexer;
         double throttle;
-        Orientation angles;
+
+        boolean ButtonNumber;
+
+        boolean FlyWheelOn = true;
+
+        long lastPressTime = 0;
+        long debounceDelay = 200; // milliseconds, adjust as needed
 
         @Override
         public void runOpMode() {
@@ -41,6 +47,7 @@ public class DecodeTeleop extends LinearOpMode {
             Intake = hardwareMap.get(DcMotor.class, "Intake");
             SorterLeft = hardwareMap.get(CRServo.class, "SorterLeft");
             SorterRight = hardwareMap.get(CRServo.class, "SorterRight");
+            Indexer = hardwareMap.get(DcMotor.class, "Indexer");
 
             FL.setDirection(DcMotor.Direction.REVERSE);
             BL.setDirection(DcMotor.Direction.REVERSE);
@@ -73,6 +80,12 @@ public class DecodeTeleop extends LinearOpMode {
             Intake.setDirection(DcMotor.Direction.REVERSE);
 
             SorterRight.setDirection(CRServo.Direction.REVERSE);
+
+            Indexer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            Indexer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            Indexer.setDirection(DcMotor.Direction.REVERSE);
+
+            ButtonNumber = true;
 
             telemetry.addData("Status", "Initialized");
             telemetry.update();
@@ -121,31 +134,46 @@ public class DecodeTeleop extends LinearOpMode {
                 FR.setPower(powerFR);
                 BR.setPower(powerBR);
 
-                //FLYWHEEL
+                //FLYWHEEL ALTERNATE
                 if (gamepad2.x) {
+                   FlyWheel.setPower(1); //far zone best
+                }
+                if (gamepad2.b) {
+                    FlyWheel.setPower(0); //far zone best
+                }
+
+                //FLYWHEEL ALTERNATE
+                if (gamepad1.y) {
                     FlyWheel.setPower(1); //far zone best
                 }
-                else if (gamepad2.a) {
-                    FlyWheel.setPower(0.57); //close zone corner best
-                } else if (gamepad2.b) {
-                        FlyWheel.setPower(0.45); //close zone closer doesn't work
-                } else {
-                    FlyWheel.setPower(0);
+                if (gamepad1.a) {
+                    FlyWheel.setPower(0); //far zone best
                 }
+
+//                //FLYWHEEL
+//                if (gamepad2.x) {
+//                    FlyWheel.setPower(1); //far zone best
+//                }
+//                else if (gamepad2.a) {
+//                    FlyWheel.setPower(0.9); //close zone corner best used to be
+//                }
+//                else if (gamepad2.b) {
+//                        FlyWheel.setPower(0.45); //close zone closer doesn't work
+//                } else {
+//                    FlyWheel.setPower(0);
+//                }
 
                 //INTAKE
                 if (gamepad2.dpad_up) {
-                    Intake.setPower(0.8); //intake on
-                } else if (gamepad2.dpad_left) {
-                    Intake.setPower(0.5); //intake on BEST
+                    Intake.setPower(1); //intake in //used to be .9
                 } else if (gamepad2.dpad_down) {
-                        Intake.setPower(0.3); //intake on
+                        Intake.setPower(-1); //intake out
                 } else {
                     Intake.setPower(0);
                 }
 
                 //SORTER
-                if (gamepad2.left_bumper) {
+                if (gamepad2.start) {
                     SorterLeft.setPower(1); //sorter in
                     SorterRight.setPower(1);
                 } else if (gamepad2.right_bumper) {
@@ -156,7 +184,60 @@ public class DecodeTeleop extends LinearOpMode {
                     SorterRight.setPower(0);
                 }
 
+                //INDEXER
+                if (gamepad2.right_trigger > 0) {
+                    Indexer.setPower(1); //indexer on
+                } else if (gamepad2.y) {
+                    Indexer.setPower(-1);
+                } else if (gamepad2.dpad_left) {
+                        Indexer.setPower(1); //indexer on
+                        sleep(250);
+                        Indexer.setPower(0);
+                } else {
+                    Indexer.setPower(0); //indexer off
+                }
+
+
+                if (gamepad2.y) {
+                   Indexer.setPower(-1);
+                }
+
+                //INTAKE SORT
+                if (gamepad2.back) {
+                    Intake.setPower(1); //intake forward
+                    SorterLeft.setPower(-1); //sorter reverse
+                    SorterRight.setPower(-1);
+                }
+
+                //INTAKE SHOOT
+                if (gamepad2.left_bumper) {
+                    Intake.setPower(1); //intake forward
+                    SorterLeft.setPower(1); //sorter forward
+                    SorterRight.setPower(1);
+                    //Indexer.setPower(1);
+                }
+
+                //SORT RETRIEVE
+                if (gamepad2.left_trigger > 0) {
+                    Intake.setPower(-1); //intake forward
+                    SorterLeft.setPower(1); //sorter reverse
+                    SorterRight.setPower(1);
+                }
+
+//                if (gamepad2.b && gamepad2.bWasPressed() && ButtonNumber) {
+//                    FlyWheel.setPower(1);
+//                    ButtonNumber = false;
+//                }
+//
+//                if (gamepad2.b && gamepad2.bWasPressed() && !ButtonNumber) {
+//                    FlyWheel.setPower(0);
+//                    ButtonNumber = false;
+//                }
+
+
+
                 telemetry.addData("botHeading", botHeading);
+                telemetry.addData("ButtonNumber = ", ButtonNumber);
                 telemetry.addData("throttle", throttle);
                 telemetry.addData("speedRPM", speedRPM);
                 telemetry.addData("FL pose", FL.getCurrentPosition());
