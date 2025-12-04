@@ -141,7 +141,7 @@ public class DecodeTournamentTeleop extends LinearOpMode {
                 FlyWheel.setPower(0); //far zone best
             }
             if (gamepad1.b || gamepad2.y) {
-                FlyWheel.setPower(0.9);
+                FlyWheel.setPower(0.8);
             }
 
 //                //FLYWHEEL
