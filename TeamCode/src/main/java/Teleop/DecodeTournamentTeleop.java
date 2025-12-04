@@ -181,8 +181,6 @@ public class DecodeTournamentTeleop extends LinearOpMode {
             //INDEXER
             if (gamepad2.right_trigger > 0) {
                 Indexer.setPower(1); //indexer on
-            } else if (gamepad2.y) {
-                Indexer.setPower(-1);
             } else if (gamepad2.dpad_left) {
                 Indexer.setPower(1); //indexer on
                 sleep(250);
