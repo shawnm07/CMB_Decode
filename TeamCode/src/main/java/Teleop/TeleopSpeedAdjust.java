@@ -10,6 +10,8 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.util.Range;
 
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -163,46 +165,50 @@ public class TeleopSpeedAdjust extends LinearOpMode {
             if (gamepad2.b||gamepad1.b) {
                 FlyWheelOn = !FlyWheelOn;
                 double toggle = FlyWheelOn ? 1:0;
-                if (llv) {
-                    assert llr != null;
+                llr = ll.getLatestResult();
+                if (llr != null && llr.isValid()) {
                     FlyWheel.setPower((llr.getTa()*fwMult+fwOff)*toggle); //speed based on ta
-                } else{
-                    FlyWheel.setPower(toggle); //no apriltag -> full power
                 }
             }
 
 
             //AIM HEADING Gamepad1 A
 
-            if (gamepad1.a&&llv) {
+            if (gamepad1.a) {
 
                 double aimthresh = .2;
                 double SpeedMult = .02;
-                double hSpeed;
-
-                while (Math.abs(ll.getLatestResult().getTx()) > aimthresh) {
+                double SearchTime = 2;
+                Aim(aimthresh, SpeedMult, SearchTime);
+                /*while (Math.abs(ll.getLatestResult().getTx()) > aimthresh) {
                     if (Math.abs(ll.getLatestResult().getTx()) == ll.getLatestResult().getTx()) {
-                        while (ll.getLatestResult().getTx() > aimthresh) {
-                            hSpeed = ll.getLatestResult().getTx()*SpeedMult;
+                        llr = ll.getLatestResult();
+                        while (llr!=null && llr.isValid() && llr.getTx() > aimthresh) {
+                            hSpeed = llr.getTx()*SpeedMult;
                             FL.setPower(hSpeed);
                             BL.setPower(hSpeed);
                             FR.setPower(-hSpeed);
                             BR.setPower(-hSpeed);
+                            LLResult llr2 = ll.getLatestResult();
+                            if (llr2 != null && llr2.isValid()) llr = llr2;
                         }
                     } else {
-                        while (ll.getLatestResult().getTx() < aimthresh) {
-                            hSpeed = ll.getLatestResult().getTx()*SpeedMult;
+                        llr = ll.getLatestResult();
+                        while (llr!=null && llr.isValid() && llr.getTx() < aimthresh) {
+                            hSpeed = llr.getTx()*SpeedMult;
                             FL.setPower(-hSpeed);
                             BL.setPower(-hSpeed);
                             FR.setPower(hSpeed);
                             BR.setPower(hSpeed);
+                            LLResult llr2 = ll.getLatestResult();
+                            if (llr2 != null && llr2.isValid()) llr = llr2;
                         }
                     }
                     FL.setPower(0);
                     BL.setPower(0);
                     FR.setPower(0);
                     BR.setPower(0);
-                }
+                } */
             }
 
             //INTAKE
@@ -286,7 +292,69 @@ public class TeleopSpeedAdjust extends LinearOpMode {
             telemetry.addData("FR pose", FR.getCurrentPosition());
             telemetry.addData("BR pose", BR.getCurrentPosition());
             telemetry.addData("BL pose", BL.getCurrentPosition());
+            telemetry.addData("Apriltag", ll.getLatestResult() != null && ll.getLatestResult().isValid());
             telemetry.update();
         }
+    }
+
+    public void Aim(double aimThresh, double speedMult, double maxSearchTime) {
+        ElapsedTime timer = new ElapsedTime();
+        boolean hasSeenTag = false;
+
+        while (opModeIsActive() && timer.seconds() < maxSearchTime) {
+
+            LLResult llr = ll.getLatestResult();
+            telemetry.addData("SEARCHING FOR APRIL TAG\nTime Left", maxSearchTime-timer.seconds());
+            telemetry.addData("Apriltag", llr != null && llr.isValid());
+            telemetry.addData("TX", llr.getTx());
+            telemetry.addData("TA", llr.getTa());
+            telemetry.update();
+
+            if (llr != null && llr.isValid()) {
+                hasSeenTag = true;
+
+                double tx = llr.getTx(); // horizontal offset in degrees
+
+                // Are we already aimed well enough?
+                if (Math.abs(tx) <= aimThresh) {
+                    break; // done aiming
+                }
+
+                // Proportional turn speed
+                double hSpeed = tx * speedMult;
+
+                //clamp max speed
+                hSpeed = Range.clip(hSpeed, -0.4, 0.4);
+
+                FL.setPower( hSpeed);
+                BL.setPower( hSpeed);
+                FR.setPower(-hSpeed);
+                BR.setPower(-hSpeed);
+
+            } else {
+                // No valid tag this frame
+
+                if (hasSeenTag) {
+                    //lost tag
+                    break;
+                } else {
+                    // no tag. search
+                    double searchPower = 0.15;
+
+                    FL.setPower( searchPower);
+                    BL.setPower( searchPower);
+                    FR.setPower(-searchPower);
+                    BR.setPower(-searchPower);
+                }
+            }
+
+            //idle();
+        }
+
+        //stop drive at the end
+        FL.setPower(0);
+        BL.setPower(0);
+        FR.setPower(0);
+        BR.setPower(0);
     }
 }
