@@ -93,8 +93,8 @@ public class AutoRedFar extends LinearOpMode {
                 .turnTo(Math.toRadians(160));
 
         TrajectoryActionBuilder PickUpPos = drive.actionBuilder(initialPose)
-                .strafeToLinearHeading(new Vector2d(32, 22), Math.toRadians(-90))
-                .strafeToConstantHeading(new Vector2d(32, 55));
+                .strafeToLinearHeading(new Vector2d(27, 22), Math.toRadians(-90)) //X used to be 32
+                .strafeToConstantHeading(new Vector2d(27, 55));
 
         TrajectoryActionBuilder ShootPos = drive.actionBuilder(initialPose)
                 .strafeToLinearHeading(new Vector2d(62, 16), Math.toRadians(160));
@@ -116,7 +116,7 @@ public class AutoRedFar extends LinearOpMode {
 
         if (isStopRequested()) return;
 
-        while (opModeIsActive()) {
+//        while (opModeIsActive()) {
 
             Actions.runBlocking(new SequentialAction(
                             new ParallelAction(
@@ -137,10 +137,10 @@ public class AutoRedFar extends LinearOpMode {
                             new ParallelAction(
                             flyWheelOff(),
                             PickUpPos.build(),
-                                new SequentialAction(
+//                                new SequentialAction(
                                 intakeThreetoShoot(),
                                 indexer()
-                                )
+//                                )
                             )
 //                        ShootPos.build(),
 //                        wait2k()
@@ -148,7 +148,7 @@ public class AutoRedFar extends LinearOpMode {
             );
             return;
         }
-    }
+//    }
 
     public Action shootFar() {
         return new ShootFar();
@@ -184,7 +184,7 @@ public class AutoRedFar extends LinearOpMode {
         public boolean run(@NonNull TelemetryPacket packet) {
             // powers on motor, if it is not on
             if (!initialized) {
-                FlyWheel.setPower(0.75);
+                FlyWheel.setPower(0.8);
                 initialized = true;
             }
             return false;

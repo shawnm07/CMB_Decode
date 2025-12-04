@@ -19,6 +19,9 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.IMU;
 
+import com.acmerobotics.roadrunner.PoseVelocity2dDual;
+
+import com.acmerobotics.roadrunner.VelConstraint;
 
 @Config
 @Autonomous(name = "AutoBlueFar", group = "Autonomous")
@@ -96,14 +99,12 @@ public class AutoBlueFar extends LinearOpMode {
                 .strafeToConstantHeading(new Vector2d(42, -65)); // Y used to be -55
 
         TrajectoryActionBuilder ShootPos = drive.actionBuilder(initialPose)
-                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215));
+                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
 
         waitForStart();
 
         if (isStopRequested()) return;
-
-        while (opModeIsActive()) {
-
+//        while (opModeIsActive()) {
             Actions.runBlocking(new SequentialAction(
                             new ParallelAction(
                                     MovetoShoot.build(),
@@ -123,18 +124,18 @@ public class AutoBlueFar extends LinearOpMode {
                             new ParallelAction(
                             flyWheelOff(),
                             PickUpPos.build(),
-                                new SequentialAction(
+//                                new SequentialAction(
                                 intakeThreetoShoot(),
                                 indexer()
-                                )
+//                                )
                             )
-//                        ShootPos.build(),
+//                            ShootPos.build()
 //                        wait2k()
                     )
             );
-            return;
+//            return;
         }
-    }
+//    }
 
     public Action shootFar() {
         return new ShootFar();
