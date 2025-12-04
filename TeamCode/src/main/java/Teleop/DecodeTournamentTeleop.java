@@ -140,7 +140,7 @@ public class DecodeTournamentTeleop extends LinearOpMode {
             if (gamepad2.b || gamepad1.a) {
                 FlyWheel.setPower(0); //far zone best
             }
-            if (gamepad1.b) {
+            if (gamepad1.b || gamepad2.y) {
                 FlyWheel.setPower(0.9);
             }
 
@@ -195,10 +195,6 @@ public class DecodeTournamentTeleop extends LinearOpMode {
                 Indexer.setPower(0); //indexer off
             }
 
-
-            if (gamepad2.y) {
-                Indexer.setPower(-1);
-            }
 
             //INTAKE SORT
             if (gamepad2.back) {
