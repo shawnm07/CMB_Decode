@@ -118,7 +118,7 @@ public class AutoRedFar extends LinearOpMode {
 
 //        while (opModeIsActive()) {
 
-            Actions.runBlocking(new SequentialAction(
+        Actions.runBlocking(new SequentialAction(
                             new ParallelAction(
                                     MovetoShoot.build(),
                                     shootFar()
