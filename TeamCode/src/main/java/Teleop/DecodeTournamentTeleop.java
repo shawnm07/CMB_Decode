@@ -12,7 +12,7 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 @TeleOp
-public class ShawnTeleop extends LinearOpMode {
+public class DecodeTournamentTeleop extends LinearOpMode {
 
     private IMU imu;
     private DcMotor FR;
@@ -136,11 +136,12 @@ public class ShawnTeleop extends LinearOpMode {
             //FLYWHEEL ALTERNATE
             if (gamepad2.x || gamepad1.y) {
                 FlyWheel.setPower(1); //far zone best
-
-
             }
             if (gamepad2.b || gamepad1.a) {
                 FlyWheel.setPower(0); //far zone best
+            }
+            if (gamepad1.b) {
+                FlyWheel.setPower(0.9);
             }
 
 //                //FLYWHEEL

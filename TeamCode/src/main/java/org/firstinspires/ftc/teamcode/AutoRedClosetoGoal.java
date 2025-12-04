@@ -92,8 +92,11 @@ public class AutoRedClosetoGoal extends LinearOpMode {
         MecanumDrive drive = new MecanumDrive(hardwareMap, initialPose);
 
         TrajectoryActionBuilder MoveOutofZone = drive.actionBuilder(initialPose)
-                .strafeToConstantHeading(new Vector2d(-32, 52))
+                .strafeToConstantHeading(new Vector2d(-16, 55)) // used to be 32
                 .turnTo(Math.toRadians(90));
+
+        TrajectoryActionBuilder MoveForward = drive.actionBuilder(initialPose)
+                .strafeToConstantHeading(new Vector2d(-16, 58));
 
         waitForStart();
 
@@ -211,7 +214,7 @@ public class AutoRedClosetoGoal extends LinearOpMode {
                 Intake.setPower(1); //intake forward
                 SorterLeft.setPower(1); //sorter forward
                 SorterRight.setPower(1);
-                sleep(250); //250
+                sleep(500); //250
                 Intake.setPower(0);
                 SorterLeft.setPower(0);
                 SorterRight.setPower(0);

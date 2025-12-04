@@ -92,7 +92,7 @@ public class AutoBlueClosetoGoal extends LinearOpMode {
         MecanumDrive drive = new MecanumDrive(hardwareMap, initialPose);
 
         TrajectoryActionBuilder MoveOutofZone = drive.actionBuilder(initialPose)
-                .strafeToConstantHeading(new Vector2d(-32, -52))
+                .strafeToConstantHeading(new Vector2d(-37, -52))
                 .turnTo(Math.toRadians(-90));
 
         waitForStart();
