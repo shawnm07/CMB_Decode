@@ -68,7 +68,7 @@ public class DecodeTeleop extends LinearOpMode {
             BR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
             IMU.Parameters parameters = new IMU.Parameters(new RevHubOrientationOnRobot(
-                    RevHubOrientationOnRobot.LogoFacingDirection.LEFT,
+                    RevHubOrientationOnRobot.LogoFacingDirection.RIGHT,
                     RevHubOrientationOnRobot.UsbFacingDirection.UP));
             imu.initialize(parameters);
 
