@@ -1,0 +1,270 @@
+package Teleop;
+
+import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.hardware.CRServo;
+
+
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+
+@TeleOp
+public class ShawnTeleop extends LinearOpMode {
+
+    private IMU imu;
+    private DcMotor FR;
+    private DcMotor FL;
+    private DcMotor BR;
+    private DcMotor BL;
+    private DcMotorEx FlyWheel;
+    private DcMotor Intake;
+    private CRServo SorterLeft;
+    private CRServo SorterRight;
+    private DcMotor Indexer;
+    double throttle;
+
+    boolean incDeb = false;
+
+    boolean ButtonNumber;
+
+    boolean FlyWheelOn = true;
+
+    boolean fwOn = false;
+
+    long lastPressTime = 0;
+    long debounceDelay = 200; // milliseconds, adjust as needed
+    boolean indexerDeb = false;
+    double fwp=1;
+
+    @Override
+    public void runOpMode() {
+
+        imu = hardwareMap.get(IMU.class, "imu");
+        FR = hardwareMap.get(DcMotor.class, "FR");
+        FL = hardwareMap.get(DcMotor.class, "FL");
+        BR = hardwareMap.get(DcMotor.class, "BR");
+        BL = hardwareMap.get(DcMotor.class, "BL");
+        FlyWheel = hardwareMap.get(DcMotorEx.class, "FlyWheel");
+        Intake = hardwareMap.get(DcMotor.class, "Intake");
+        SorterLeft = hardwareMap.get(CRServo.class, "SorterLeft");
+        SorterRight = hardwareMap.get(CRServo.class, "SorterRight");
+        Indexer = hardwareMap.get(DcMotor.class, "Indexer");
+
+        FL.setDirection(DcMotor.Direction.REVERSE);
+        BL.setDirection(DcMotor.Direction.REVERSE);
+
+        FL.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        FR.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        BL.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        BR.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+
+        FL.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        FR.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        BL.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        BR.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        FL.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        FR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        BL.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        BR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+        IMU.Parameters parameters = new IMU.Parameters(new RevHubOrientationOnRobot(
+                RevHubOrientationOnRobot.LogoFacingDirection.RIGHT,
+                RevHubOrientationOnRobot.UsbFacingDirection.UP));
+        imu.initialize(parameters);
+
+        FlyWheel.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        FlyWheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        FlyWheel.setDirection(DcMotorEx.Direction.REVERSE);
+
+        Intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        Intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        Intake.setDirection(DcMotor.Direction.REVERSE);
+
+        SorterRight.setDirection(CRServo.Direction.REVERSE);
+
+        Indexer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        Indexer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        Indexer.setDirection(DcMotor.Direction.REVERSE);
+
+        ButtonNumber = true;
+
+        telemetry.addData("Status", "Initialized");
+        telemetry.update();
+
+        // Wait for the game to start (driver presses PLAY)
+        waitForStart();
+        // run until the end of the match (driver presses STOP)
+
+        while (opModeIsActive()) {
+
+            telemetry.addData("Status", "Running");
+
+            throttle = 0.35;
+
+            if (gamepad1.left_bumper) {
+                throttle = 0.35;
+            }
+            if (gamepad1.right_bumper) {
+                throttle = 1;
+            }
+
+            double y = -gamepad1.left_stick_y;
+            double x = gamepad1.left_stick_x * 1.1;
+            double rx = gamepad1.right_stick_x;
+
+            if (gamepad1.x) {
+                imu.resetYaw();
+            }
+
+            double botHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
+
+            // Rotate the movement direction counter to the bot's rotation
+            double rotX = x * Math.cos(-botHeading) - y * Math.sin(-botHeading);
+            double rotY = x * Math.sin(-botHeading) + y * Math.cos(-botHeading);
+
+            double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
+            double powerFL = ((rotY + rotX + rx) / denominator) * throttle;
+            double powerBL = ((rotY - rotX + rx) / denominator) * throttle;
+            double powerFR = ((rotY - rotX - rx) / denominator) * throttle;
+            double powerBR = ((rotY + rotX - rx) / denominator) * throttle;
+
+            double speedRPM = FlyWheel.getVelocity() / FlyWheel.getMotorType().getTicksPerRev() * 60;
+
+            FL.setPower(powerFL);
+            BL.setPower(powerBL);
+            FR.setPower(powerFR);
+            BR.setPower(powerBR);
+
+            //FLYWHEEL ALTERNATE
+            if (gamepad2.x || gamepad1.y) {
+                fwOn = true;
+            }
+            if (gamepad2.b || gamepad1.a) {
+                fwOn = false;
+            }
+
+//                //FLYWHEEL
+//                if (gamepad2.x) {
+//                    FlyWheel.setPower(1); //far zone best
+//                }
+//                else if (gamepad2.a) {
+//                    FlyWheel.setPower(0.9); //close zone corner best used to be
+//                }
+//                else if (gamepad2.b) {
+//                        FlyWheel.setPower(0.45); //close zone closer doesn't work
+//                } else {
+//                    FlyWheel.setPower(0);
+//                }
+
+            //INTAKE
+            if (gamepad2.y) {
+                Intake.setPower(1); //intake in //used to be .9
+            } else if (gamepad2.a) {
+                Intake.setPower(-1); //intake out
+            } else {
+                Intake.setPower(0);
+            }
+
+            //FW Adjust
+            if (gamepad2.dpad_up) {
+                if (!incDeb) {
+                    incDeb = true;
+                    fwp += 0.05;
+                    if (fwp > 1) fwp = 1;
+                }
+            } else incDeb = false;
+            if (gamepad2.dpad_down) {
+                if (!incDeb) {
+                    incDeb = true;
+                    fwp -= 0.05;
+                    if (fwp < 0) fwp = 0;
+                }
+            } else incDeb = false;
+
+            //SORTER
+            if (gamepad2.start) {
+                SorterLeft.setPower(1); //sorter in
+                SorterRight.setPower(1);
+            } else if (gamepad2.right_bumper) {
+                SorterLeft.setPower(-1); //sorter reverse
+                SorterRight.setPower(-1);
+            } else {
+                SorterLeft.setPower(0);
+                SorterRight.setPower(0);
+            }
+
+            //INDEXER
+            if (gamepad2.right_trigger > 0) {
+                Indexer.setPower(1); //indexer on
+            } else if (gamepad2.dpad_right) {
+                Indexer.setPower(-1);
+            } else if (gamepad2.dpad_left) {
+                if (!indexerDeb) {
+                    indexerDeb = true;
+                    Indexer.setPower(1); //indexer on
+                    sleep(250);
+                    Indexer.setPower(0);
+                }
+            } else {
+                indexerDeb = false;
+                Indexer.setPower(0); //indexer off
+            }
+
+
+            if (gamepad2.y) {
+                Indexer.setPower(-1);
+            }
+
+            //INTAKE SORT
+            if (gamepad2.back) {
+                Intake.setPower(1); //intake forward
+                SorterLeft.setPower(-1); //sorter reverse
+                SorterRight.setPower(-1);
+            }
+
+            //INTAKE SHOOT
+            if (gamepad2.left_bumper) {
+                Intake.setPower(1); //intake forward
+                SorterLeft.setPower(1); //sorter forward
+                SorterRight.setPower(1);
+                //Indexer.setPower(1);
+            }
+
+            //SORT RETRIEVE
+            if (gamepad2.left_trigger > 0) {
+                Intake.setPower(-1); //intake forward
+                SorterLeft.setPower(1); //sorter reverse
+                SorterRight.setPower(1);
+            }
+
+//                if (gamepad2.b && gamepad2.bWasPressed() && ButtonNumber) {
+//                    FlyWheel.setPower(1);
+//                    ButtonNumber = false;
+//                }
+//
+//                if (gamepad2.b && gamepad2.bWasPressed() && !ButtonNumber) {
+//                    FlyWheel.setPower(0);
+//                    ButtonNumber = false;
+//                }
+
+            FlyWheel.setPower(fwOn ? fwp:0);
+
+            telemetry.addData("botHeading", botHeading);
+            telemetry.addData("ButtonNumber = ", ButtonNumber);
+            telemetry.addData("throttle", throttle);
+            telemetry.addData("speedRPM", speedRPM);
+            telemetry.addData("FL pose", FL.getCurrentPosition());
+            telemetry.addData("FR pose", FR.getCurrentPosition());
+            telemetry.addData("BR pose", BR.getCurrentPosition());
+            telemetry.addData("BL pose", BL.getCurrentPosition());
+            telemetry.addData("FLYWHEEL POWER", fwp);
+            double minRPM = 49;
+            telemetry.addData((speedRPM > minRPM) ? "\nFLYWHEEL READY!!!!\n\n" : "\n\tWAIT\n\n", speedRPM);
+            telemetry.update();
+        }
+    }
+}

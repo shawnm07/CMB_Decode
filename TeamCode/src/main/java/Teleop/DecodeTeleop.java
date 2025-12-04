@@ -72,6 +72,7 @@ public class DecodeTeleop extends LinearOpMode {
                     RevHubOrientationOnRobot.UsbFacingDirection.UP));
             imu.initialize(parameters);
 
+            //FlyWheel.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
             FlyWheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             FlyWheel.setDirection(DcMotorEx.Direction.REVERSE);
 
@@ -135,18 +136,13 @@ public class DecodeTeleop extends LinearOpMode {
                 BR.setPower(powerBR);
 
                 //FLYWHEEL ALTERNATE
-                if (gamepad2.x) {
-                   FlyWheel.setPower(1); //far zone best
-                }
-                if (gamepad2.b) {
-                    FlyWheel.setPower(0); //far zone best
-                }
-
-                //FLYWHEEL ALTERNATE
-                if (gamepad1.y) {
+                if (gamepad2.x || gamepad1.y) {
                     FlyWheel.setPower(1); //far zone best
+                    //double minRPM = 25000;
+                    //string msg = (speedRPM > minRPM) ? "FLYWHEEL READY!!!!" : "\tWAIT\n";
+                    //telemetry.addData(msg, speedRPM);
                 }
-                if (gamepad1.a) {
+                if (gamepad2.b || gamepad1.a) {
                     FlyWheel.setPower(0); //far zone best
                 }
 
