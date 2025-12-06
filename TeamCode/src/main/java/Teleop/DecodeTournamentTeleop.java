@@ -25,10 +25,17 @@ public class DecodeTournamentTeleop extends LinearOpMode {
     private CRServo SorterRight;
     private DcMotor Indexer;
     double throttle;
+    double fwpInc = 0.8;
+    double fwp = 0;
 
     boolean ButtonNumber;
 
     boolean FlyWheelOn = true;
+
+    boolean fwOn = true;
+    boolean incupDeb = false;
+    boolean incdownDeb = false;
+    boolean indexerDeb = false;
 
     long lastPressTime = 0;
     long debounceDelay = 200; // milliseconds, adjust as needed
@@ -135,14 +142,30 @@ public class DecodeTournamentTeleop extends LinearOpMode {
 
             //FLYWHEEL ALTERNATE
             if (gamepad2.x || gamepad1.y) {
-                FlyWheel.setPower(1); //far zone best
+                fwp = 1;//far zone best
             }
             if (gamepad2.b || gamepad1.a) {
-                FlyWheel.setPower(0); //far zone best
+                fwp = 0; //far zone best
             }
             if (gamepad1.b || gamepad2.y) {
-                FlyWheel.setPower(0.8);
+                fwp = fwpInc; //0.8
             }
+
+            //FW Adjust
+            if (gamepad2.dpad_up) {
+                if (!incupDeb) {
+                    incupDeb = true;
+                    fwpInc += 0.05;
+                    if (fwpInc > 1) fwpInc = 1;
+                }
+            } else incupDeb = false;
+            if (gamepad2.dpad_down) {
+                if (!incdownDeb) {
+                    incdownDeb = true;
+                    fwpInc -= 0.05;
+                    if (fwpInc < 0) fwpInc = 0;
+                }
+            } else incdownDeb = false;
 
 //                //FLYWHEEL
 //                if (gamepad2.x) {
@@ -157,14 +180,14 @@ public class DecodeTournamentTeleop extends LinearOpMode {
 //                    FlyWheel.setPower(0);
 //                }
 
-            //INTAKE
-            if (gamepad2.dpad_up) {
-                Intake.setPower(1); //intake in //used to be .9
-            } else if (gamepad2.dpad_down) {
-                Intake.setPower(-1); //intake out
-            } else {
-                Intake.setPower(0);
-            }
+//            //INTAKE
+//            if (gamepad2.dpad_up) {
+//                Intake.setPower(1); //intake in //used to be .9
+//            } else if (gamepad2.dpad_down) {
+//                Intake.setPower(-1); //intake out
+//            } else {
+//                Intake.setPower(0);
+//            }
 
             //SORTER
             if (gamepad2.start) {
@@ -207,6 +230,8 @@ public class DecodeTournamentTeleop extends LinearOpMode {
                 SorterLeft.setPower(1); //sorter forward
                 SorterRight.setPower(1);
                 //Indexer.setPower(1);
+            } else {
+                Intake.setPower(0);
             }
 
             //SORT RETRIEVE
@@ -226,7 +251,7 @@ public class DecodeTournamentTeleop extends LinearOpMode {
 //                    ButtonNumber = false;
 //                }
 
-
+            FlyWheel.setPower(fwp);
 
             telemetry.addData("botHeading", botHeading);
             telemetry.addData("ButtonNumber = ", ButtonNumber);
@@ -236,6 +261,8 @@ public class DecodeTournamentTeleop extends LinearOpMode {
             telemetry.addData("FR pose", FR.getCurrentPosition());
             telemetry.addData("BR pose", BR.getCurrentPosition());
             telemetry.addData("BL pose", BL.getCurrentPosition());
+            telemetry.addData("FWP INC!!!", fwpInc);
+            telemetry.addData("FWP", fwp);
             double minRPM = 49;
             telemetry.addData((speedRPM > minRPM) ? "\nFLYWHEEL READY!!!!\n\n" : "\n\tWAIT\n\n", speedRPM);
             telemetry.update();
