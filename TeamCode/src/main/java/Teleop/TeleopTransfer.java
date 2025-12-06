@@ -33,6 +33,7 @@ public class TeleopTransfer extends LinearOpMode {
     boolean FlyWheelOn = true;
 
     boolean fwOn = false;
+    boolean test;
 
     long lastPressTime = 0;
     long debounceDelay = 200; // milliseconds, adjust as needed
