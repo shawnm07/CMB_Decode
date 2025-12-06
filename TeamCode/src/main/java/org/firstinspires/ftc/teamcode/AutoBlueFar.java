@@ -105,7 +105,7 @@ public class AutoBlueFar extends LinearOpMode {
 
         if (isStopRequested()) return;
 //        while (opModeIsActive()) {
-            Actions.runBlocking(new SequentialAction(
+        Actions.runBlocking(new SequentialAction(
                             new ParallelAction(
                                     MovetoShoot.build(),
                                     shootFar()

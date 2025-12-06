@@ -24,12 +24,27 @@ public class MeepMeepTesting {
 //                .strafeToConstantHeading(new Vector2d(32, 55))
 //                .strafeToLinearHeading(new Vector2d(62, 16), Math.toRadians(160))
 
-        //Blue Side
-                myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(62, -16, Math.toRadians(180)))
-                        .turnTo(Math.toRadians(200))
-                        .strafeToLinearHeading(new Vector2d(32, -22), Math.toRadians(90))
-                        .strafeToConstantHeading(new Vector2d(32, -55))
-                        .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(200))
+//        //Blue Side Far
+//                myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(62, -16, Math.toRadians(180)))
+//                        .turnTo(Math.toRadians(200))
+//                        .strafeToLinearHeading(new Vector2d(32, -22), Math.toRadians(90))
+//                        .strafeToConstantHeading(new Vector2d(32, -55))
+
+//       //Blue Side Close MOVE OUT
+//        myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(-52, -50, Math.toRadians(55)))
+//                .strafeToConstantHeading(new Vector2d(-32, -52))
+//                .turnTo(Math.toRadians(-90))
+
+        //Red Side Close MOVE OUT
+        myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(-52, 50, Math.toRadians(-55)))
+                .strafeToConstantHeading(new Vector2d(-32, 52))
+                .turnTo(Math.toRadians(90))
+
+
+
+
+
+
 
 
 

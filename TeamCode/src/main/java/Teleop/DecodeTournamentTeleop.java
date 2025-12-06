@@ -12,7 +12,7 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 @TeleOp
-public class ShawnTeleop extends LinearOpMode {
+public class DecodeTournamentTeleop extends LinearOpMode {
 
     private IMU imu;
     private DcMotor FR;
@@ -26,18 +26,12 @@ public class ShawnTeleop extends LinearOpMode {
     private DcMotor Indexer;
     double throttle;
 
-    boolean incDeb = false;
-
     boolean ButtonNumber;
 
     boolean FlyWheelOn = true;
 
-    boolean fwOn = false;
-
     long lastPressTime = 0;
     long debounceDelay = 200; // milliseconds, adjust as needed
-    boolean indexerDeb = false;
-    double fwp=1;
 
     @Override
     public void runOpMode() {
@@ -141,10 +135,13 @@ public class ShawnTeleop extends LinearOpMode {
 
             //FLYWHEEL ALTERNATE
             if (gamepad2.x || gamepad1.y) {
-                fwOn = true;
+                FlyWheel.setPower(1); //far zone best
             }
             if (gamepad2.b || gamepad1.a) {
-                fwOn = false;
+                FlyWheel.setPower(0); //far zone best
+            }
+            if (gamepad1.b || gamepad2.y) {
+                FlyWheel.setPower(0.9);
             }
 
 //                //FLYWHEEL
@@ -161,29 +158,13 @@ public class ShawnTeleop extends LinearOpMode {
 //                }
 
             //INTAKE
-            if (gamepad2.y) {
+            if (gamepad2.dpad_up) {
                 Intake.setPower(1); //intake in //used to be .9
-            } else if (gamepad2.a) {
+            } else if (gamepad2.dpad_down) {
                 Intake.setPower(-1); //intake out
             } else {
                 Intake.setPower(0);
             }
-
-            //FW Adjust
-            if (gamepad2.dpad_up) {
-                if (!incDeb) {
-                    incDeb = true;
-                    fwp += 0.05;
-                    if (fwp > 1) fwp = 1;
-                }
-            } else incDeb = false;
-            if (gamepad2.dpad_down) {
-                if (!incDeb) {
-                    incDeb = true;
-                    fwp -= 0.05;
-                    if (fwp < 0) fwp = 0;
-                }
-            } else incDeb = false;
 
             //SORTER
             if (gamepad2.start) {
@@ -200,24 +181,18 @@ public class ShawnTeleop extends LinearOpMode {
             //INDEXER
             if (gamepad2.right_trigger > 0) {
                 Indexer.setPower(1); //indexer on
-            } else if (gamepad2.dpad_right) {
-                Indexer.setPower(-1);
             } else if (gamepad2.dpad_left) {
-                if (!indexerDeb) {
-                    indexerDeb = true;
-                    Indexer.setPower(1); //indexer on
-                    sleep(250);
-                    Indexer.setPower(0);
-                }
+                Indexer.setPower(1); //indexer on
+                sleep(250);
+                Indexer.setPower(0);
+            } else if (gamepad2.dpad_right) {
+                Indexer.setPower(-1); //indexer on
+                sleep(250);
+                Indexer.setPower(0);
             } else {
-                indexerDeb = false;
                 Indexer.setPower(0); //indexer off
             }
 
-
-            if (gamepad2.y) {
-                Indexer.setPower(-1);
-            }
 
             //INTAKE SORT
             if (gamepad2.back) {
@@ -251,7 +226,7 @@ public class ShawnTeleop extends LinearOpMode {
 //                    ButtonNumber = false;
 //                }
 
-            FlyWheel.setPower(fwOn ? fwp:0);
+
 
             telemetry.addData("botHeading", botHeading);
             telemetry.addData("ButtonNumber = ", ButtonNumber);
@@ -261,7 +236,6 @@ public class ShawnTeleop extends LinearOpMode {
             telemetry.addData("FR pose", FR.getCurrentPosition());
             telemetry.addData("BR pose", BR.getCurrentPosition());
             telemetry.addData("BL pose", BL.getCurrentPosition());
-            telemetry.addData("FLYWHEEL POWER", fwp);
             double minRPM = 49;
             telemetry.addData((speedRPM > minRPM) ? "\nFLYWHEEL READY!!!!\n\n" : "\n\tWAIT\n\n", speedRPM);
             telemetry.update();
