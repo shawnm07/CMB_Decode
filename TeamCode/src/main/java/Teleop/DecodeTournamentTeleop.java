@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.Servo;
 
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -23,6 +24,10 @@ public class DecodeTournamentTeleop extends LinearOpMode {
     private DcMotor Intake;
     private CRServo SorterLeft;
     private CRServo SorterRight;
+
+    private Servo RHS; //RightHoodServo
+
+    private Servo LHS; //LeftHoodServo
     private DcMotor Indexer;
     double throttle;
     double fwpInc = 0.8;
@@ -52,6 +57,8 @@ public class DecodeTournamentTeleop extends LinearOpMode {
         Intake = hardwareMap.get(DcMotor.class, "Intake");
         SorterLeft = hardwareMap.get(CRServo.class, "SorterLeft");
         SorterRight = hardwareMap.get(CRServo.class, "SorterRight");
+        RHS = hardwareMap.get(Servo.class, "RightHoodServo");
+        LHS = hardwareMap.get(Servo.class, "LeftHoodServo");
         Indexer = hardwareMap.get(DcMotor.class, "Indexer");
 
         FL.setDirection(DcMotor.Direction.REVERSE);
@@ -149,6 +156,12 @@ public class DecodeTournamentTeleop extends LinearOpMode {
             }
             if (gamepad1.b || gamepad2.y) {
                 fwp = fwpInc; //0.8
+            }
+
+            if (gamepad1.dpad_up) {
+                RHS.setPosition(90);
+            } else {
+                RHS.setPosition(90);
             }
 
             //FW Adjust
