@@ -19,6 +19,9 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.IMU;
+import com.acmerobotics.roadrunner.SleepAction;
+import com.qualcomm.robotcore.util.ElapsedTime;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 
 
 @Config
@@ -123,15 +126,18 @@ public class AutoRedFar extends LinearOpMode {
                                     MovetoShoot.build(),
                                     shootFar()
                             ),
-                            wait2k(),
+//                            wait2k(),
+                            new SleepAction(2),
+                            indexer(),
+                            intaketoShoot(), 
+                            indexer(),
+//                            wait2k(), //add to this wait?
+                            new SleepAction(2),
                             indexer(),
                             intaketoShoot(),
                             indexer(),
-                            wait2k(),
-                            indexer(),
-                            intaketoShoot(),
-                            indexer(),
-                            wait2k(),
+//                            wait2k(),
+                            new SleepAction(2),
                             indexer(),
                             intaketoShoot(),
                             new ParallelAction(
@@ -165,6 +171,9 @@ public class AutoRedFar extends LinearOpMode {
     public Action wait2k() {
         return new Wait2k();
     }
+    public Action wait3k() {
+        return new Wait3k();
+    }
     public Action intaketoShoot() {
         return new IntaketoShoot();
     }
@@ -184,7 +193,7 @@ public class AutoRedFar extends LinearOpMode {
         public boolean run(@NonNull TelemetryPacket packet) {
             // powers on motor, if it is not on
             if (!initialized) {
-                FlyWheel.setPower(0.8);
+                FlyWheel.setPower(0.7); //used to be 0.8
                 initialized = true;
             }
             return false;
@@ -206,26 +215,25 @@ public class AutoRedFar extends LinearOpMode {
             }
             return false;
         }
-
     }
     class Indexer implements Action {
         // checks if the lift motor has been powered on
         private boolean initialized = false;
+        ElapsedTime timer;
 
         // actions are formatted via telemetry packets as below
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
             // powers on motor, if it is not on
-            if (!initialized) {
+            if (timer == null) {
+                timer = new ElapsedTime();
                 Indexer.setPower(1);
-                sleep(250);
-                Indexer.setPower(0);
-                initialized = true;
+                telemetry.addData("timer", timer.milliseconds());
             }
-            return false;
-
+            return timer.milliseconds() < 250; //used to be <
         }
     }
+
     class Wait2k implements Action {
         // checks if the lift motor has been powered on
         private boolean initialized = false;
@@ -242,22 +250,37 @@ public class AutoRedFar extends LinearOpMode {
         }
     }
 
-    class IntaketoShoot implements Action {
+    class Wait3k implements Action {
+        // checks if the lift motor has been powered on
         private boolean initialized = false;
+
+        // actions are formatted via telemetry packets as below
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
             // powers on motor, if it is not on
             if (!initialized) {
-                Intake.setPower(1); //intake forward
-                SorterLeft.setPower(1); //sorter forward
-                SorterRight.setPower(1);
-                sleep(250); //250
-                Intake.setPower(0);
-                SorterLeft.setPower(0);
-                SorterRight.setPower(0);
+                sleep(3000);
                 initialized = true;
             }
             return false;
+        }
+    }
+
+    class IntaketoShoot implements Action {
+        private boolean initialized = false;
+        ElapsedTime timer;
+
+        @Override
+        public boolean run(@NonNull TelemetryPacket packet) {
+            // powers on motor, if it is not on
+            if (timer == null) {
+                timer = new ElapsedTime();
+                Intake.setPower(1); //intake forward
+                SorterLeft.setPower(1); //sorter forward
+                SorterRight.setPower(1);
+                initialized = true;
+            }
+            return timer.milliseconds() < 300; //used to be <
         }
     }
 

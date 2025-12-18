@@ -114,7 +114,7 @@ public class AutoBlueFar extends LinearOpMode {
                             indexer(),
                             intaketoShoot(),
                             indexer(),
-                            wait2k(),
+                            wait2k(), //add wait here?
                             indexer(),
                             intaketoShoot(),
                             indexer(),
@@ -152,6 +152,9 @@ public class AutoBlueFar extends LinearOpMode {
     public Action wait2k() {
         return new Wait2k();
     }
+    public Action wait3k() {
+        return new Wait3k();
+    }
     public Action intaketoShoot() {
         return new IntaketoShoot();
     }
@@ -171,7 +174,7 @@ public class AutoBlueFar extends LinearOpMode {
         public boolean run(@NonNull TelemetryPacket packet) {
             // powers on motor, if it is not on
             if (!initialized) {
-                FlyWheel.setPower(0.8);
+                FlyWheel.setPower(0.7); //used to be 0.8
                 initialized = true;
             }
             return false;
@@ -223,6 +226,22 @@ public class AutoBlueFar extends LinearOpMode {
             // powers on motor, if it is not on
             if (!initialized) {
                 sleep(2000);
+                initialized = true;
+            }
+            return false;
+        }
+    }
+
+    class Wait3k implements Action {
+        // checks if the lift motor has been powered on
+        private boolean initialized = false;
+
+        // actions are formatted via telemetry packets as below
+        @Override
+        public boolean run(@NonNull TelemetryPacket packet) {
+            // powers on motor, if it is not on
+            if (!initialized) {
+                sleep(3000);
                 initialized = true;
             }
             return false;

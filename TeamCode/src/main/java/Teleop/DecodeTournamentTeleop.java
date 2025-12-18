@@ -20,7 +20,8 @@ public class DecodeTournamentTeleop extends LinearOpMode {
     private DcMotor FL;
     private DcMotor BR;
     private DcMotor BL;
-    private DcMotorEx FlyWheel;
+    private DcMotorEx FWL;
+    private DcMotorEx FWR;
     private DcMotor Intake;
     private CRServo SorterLeft;
     private CRServo SorterRight;
@@ -30,7 +31,7 @@ public class DecodeTournamentTeleop extends LinearOpMode {
     private Servo LHS; //LeftHoodServo
     private DcMotor Indexer;
     double throttle;
-    double fwpInc = 0.8;
+    double fwpInc = 0.7;
     double hoodPos = 0.5;
     double fwp = 0;
 
@@ -56,7 +57,8 @@ public class DecodeTournamentTeleop extends LinearOpMode {
         FL = hardwareMap.get(DcMotor.class, "FL");
         BR = hardwareMap.get(DcMotor.class, "BR");
         BL = hardwareMap.get(DcMotor.class, "BL");
-        FlyWheel = hardwareMap.get(DcMotorEx.class, "FlyWheel");
+        FWL = hardwareMap.get(DcMotorEx.class, "FlyWheelLeft");
+        FWR = hardwareMap.get(DcMotorEx.class, "FlyWheelRight");
         Intake = hardwareMap.get(DcMotor.class, "Intake");
         SorterLeft = hardwareMap.get(CRServo.class, "SorterLeft");
         SorterRight = hardwareMap.get(CRServo.class, "SorterRight");
@@ -87,19 +89,22 @@ public class DecodeTournamentTeleop extends LinearOpMode {
                 RevHubOrientationOnRobot.UsbFacingDirection.UP));
         imu.initialize(parameters);
 
-        FlyWheel.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        FlyWheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        FlyWheel.setDirection(DcMotorEx.Direction.REVERSE);
+        FWL.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        FWL.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+//        FWL.setDirection(DcMotorEx.Direction.REVERSE);
+
+        FWR.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        FWR.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        FWR.setDirection(DcMotorEx.Direction.REVERSE);
 
         Intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         Intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         Intake.setDirection(DcMotor.Direction.REVERSE);
 
-        SorterRight.setDirection(CRServo.Direction.REVERSE);
+        SorterLeft.setDirection(CRServo.Direction.REVERSE);
 
         Indexer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         Indexer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        Indexer.setDirection(DcMotor.Direction.REVERSE);
 
         ButtonNumber = true;
 
@@ -143,7 +148,7 @@ public class DecodeTournamentTeleop extends LinearOpMode {
             double powerFR = ((rotY - rotX - rx) / denominator) * throttle;
             double powerBR = ((rotY + rotX - rx) / denominator) * throttle;
 
-            double speedRPM = FlyWheel.getVelocity() / FlyWheel.getMotorType().getTicksPerRev() * 60;
+            double speedRPM = FWL.getVelocity() / FWL.getMotorType().getTicksPerRev() * 60;
 
             FL.setPower(powerFL);
             BL.setPower(powerBL);
@@ -283,7 +288,8 @@ public class DecodeTournamentTeleop extends LinearOpMode {
 //                    ButtonNumber = false;
 //                }
 
-            FlyWheel.setPower(fwp);
+            FWL.setPower(fwp);
+            FWR.setPower(fwp);
             RHS.setPosition(hoodPos); //RHS REVERSED
             LHS.setPosition(1-hoodPos);
 
