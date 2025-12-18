@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.Servo;
 
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -23,9 +24,14 @@ public class DecodeTournamentTeleop extends LinearOpMode {
     private DcMotor Intake;
     private CRServo SorterLeft;
     private CRServo SorterRight;
+
+    private Servo RHS; //RightHoodServo
+
+    private Servo LHS; //LeftHoodServo
     private DcMotor Indexer;
     double throttle;
     double fwpInc = 0.8;
+    double hoodPos = 0.5;
     double fwp = 0;
 
     boolean ButtonNumber;
@@ -35,6 +41,8 @@ public class DecodeTournamentTeleop extends LinearOpMode {
     boolean fwOn = true;
     boolean incupDeb = false;
     boolean incdownDeb = false;
+    boolean hoodIncUp = false;
+    boolean hoodIncDown = false;
     boolean indexerDeb = false;
 
     long lastPressTime = 0;
@@ -52,6 +60,8 @@ public class DecodeTournamentTeleop extends LinearOpMode {
         Intake = hardwareMap.get(DcMotor.class, "Intake");
         SorterLeft = hardwareMap.get(CRServo.class, "SorterLeft");
         SorterRight = hardwareMap.get(CRServo.class, "SorterRight");
+        RHS = hardwareMap.get(Servo.class, "RightHoodServo");
+        LHS = hardwareMap.get(Servo.class, "LeftHoodServo");
         Indexer = hardwareMap.get(DcMotor.class, "Indexer");
 
         FL.setDirection(DcMotor.Direction.REVERSE);
@@ -151,6 +161,12 @@ public class DecodeTournamentTeleop extends LinearOpMode {
                 fwp = fwpInc; //0.8
             }
 
+            if (gamepad1.dpad_up) {
+                RHS.setPosition(90);
+            } else {
+                RHS.setPosition(90);
+            }
+
             //FW Adjust
             if (gamepad2.dpad_up) {
                 if (!incupDeb) {
@@ -166,6 +182,22 @@ public class DecodeTournamentTeleop extends LinearOpMode {
                     if (fwpInc < 0) fwpInc = 0;
                 }
             } else incdownDeb = false;
+
+            //Hood Adjust
+            if (gamepad1.dpad_up) {
+                if (!hoodIncUp) {
+                    hoodIncUp = true;
+                    hoodPos += 0.05;
+                    if (hoodPos > .8) hoodPos = .8;
+                }
+            } else hoodIncUp = false;
+            if (gamepad1.dpad_down) {
+                if (!hoodIncDown) {
+                    hoodIncDown = true;
+                    hoodPos -= 0.05;
+                    if (hoodPos < 0) hoodPos = 0;
+                }
+            } else hoodIncDown = false;
 
 //                //FLYWHEEL
 //                if (gamepad2.x) {
@@ -252,6 +284,9 @@ public class DecodeTournamentTeleop extends LinearOpMode {
 //                }
 
             FlyWheel.setPower(fwp);
+            RHS.setPosition(hoodPos); //RHS REVERSED
+            LHS.setPosition(1-hoodPos);
+
 
             telemetry.addData("botHeading", botHeading);
             telemetry.addData("ButtonNumber = ", ButtonNumber);
@@ -261,6 +296,7 @@ public class DecodeTournamentTeleop extends LinearOpMode {
             telemetry.addData("FR pose", FR.getCurrentPosition());
             telemetry.addData("BR pose", BR.getCurrentPosition());
             telemetry.addData("BL pose", BL.getCurrentPosition());
+            telemetry.addData("Hood Pos", hoodPos);
             telemetry.addData("FWP INC!!!", fwpInc);
             telemetry.addData("FWP", fwp);
             double minRPM = 49;
