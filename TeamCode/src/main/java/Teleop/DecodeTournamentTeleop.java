@@ -1,16 +1,20 @@
 package Teleop;
 
+import com.qualcomm.hardware.rev.Rev2mDistanceSensor;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.Servo;
 
 
+import org.firstinspires.ftc.robotcontroller.external.samples.SensorREV2mDistance;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 @TeleOp
 public class DecodeTournamentTeleop extends LinearOpMode {
@@ -25,6 +29,8 @@ public class DecodeTournamentTeleop extends LinearOpMode {
     private DcMotor Intake;
     private CRServo SorterLeft;
     private CRServo SorterRight;
+    private Rev2mDistanceSensor DL;
+    private Rev2mDistanceSensor DR;
 
     private Servo RHS; //RightHoodServo
 
@@ -49,6 +55,14 @@ public class DecodeTournamentTeleop extends LinearOpMode {
     long lastPressTime = 0;
     long debounceDelay = 200; // milliseconds, adjust as needed
 
+    public double getDistanceLeft() {
+        return DL.getDistance(DistanceUnit.CM);
+    }
+
+    public double getDistanceRight() {
+        return DR.getDistance(DistanceUnit.CM);
+    }
+
     @Override
     public void runOpMode() {
 
@@ -65,6 +79,8 @@ public class DecodeTournamentTeleop extends LinearOpMode {
         RHS = hardwareMap.get(Servo.class, "RightHoodServo");
         LHS = hardwareMap.get(Servo.class, "LeftHoodServo");
         Indexer = hardwareMap.get(DcMotor.class, "Indexer");
+        DL = hardwareMap.get(Rev2mDistanceSensor.class, "DL");
+        DR = hardwareMap.get(Rev2mDistanceSensor.class, "DR");
 
         FL.setDirection(DcMotor.Direction.REVERSE);
         BL.setDirection(DcMotor.Direction.REVERSE);
@@ -253,6 +269,9 @@ public class DecodeTournamentTeleop extends LinearOpMode {
                 Indexer.setPower(0); //indexer off
             }
 
+            if (DR.getDistance(DistanceUnit.CM) < 4) {
+                Indexer.setPower(0);
+            }
 
             //INTAKE SORT
             if (gamepad2.back) {
@@ -305,6 +324,8 @@ public class DecodeTournamentTeleop extends LinearOpMode {
             telemetry.addData("Hood Pos", hoodPos);
             telemetry.addData("FWP INC!!!", fwpInc);
             telemetry.addData("FWP", fwp);
+            telemetry.addData("DL", DL.getDistance(DistanceUnit.CM));
+            telemetry.addData("DR", DR.getDistance(DistanceUnit.CM));
             double minRPM = 49;
             telemetry.addData((speedRPM > minRPM) ? "\nFLYWHEEL READY!!!!\n\n" : "\n\tWAIT\n\n", speedRPM);
             telemetry.update();
