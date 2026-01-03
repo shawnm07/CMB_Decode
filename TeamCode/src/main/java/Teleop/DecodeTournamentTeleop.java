@@ -37,7 +37,7 @@ public class DecodeTournamentTeleop extends LinearOpMode {
     private Servo LHS; //LeftHoodServo
     private DcMotor Indexer;
     double throttle;
-    double fwpInc = 0.7;
+    double fwpInc = 0.6;
     double hoodPos = 0.5;
     double fwp = 0;
 
