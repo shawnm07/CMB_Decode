@@ -52,6 +52,8 @@ public class DecodeTournamentTeleop extends LinearOpMode {
     boolean hoodIncDown = false;
     boolean indexerDeb = false;
 
+    boolean loaded = false;
+
     long lastPressTime = 0;
     long debounceDelay = 200; // milliseconds, adjust as needed
 
@@ -255,22 +257,22 @@ public class DecodeTournamentTeleop extends LinearOpMode {
             }
 
             //INDEXER
-            if (gamepad2.right_trigger > 0) {
-                Indexer.setPower(1); //indexer on
-            } else if (gamepad2.dpad_left) {
-                Indexer.setPower(1); //indexer on
-                sleep(250);
-                Indexer.setPower(0);
-            } else if (gamepad2.dpad_right) {
-                Indexer.setPower(-1); //indexer on
-                sleep(250);
-                Indexer.setPower(0);
-            } else {
-                Indexer.setPower(0); //indexer off
-            }
+//            if (gamepad2.right_trigger > 0) {
+//                Indexer.setPower(1); //indexer on
+//            } else if (gamepad2.dpad_left) {
+//                Indexer.setPower(1); //indexer on
+//                sleep(250);
+//                Indexer.setPower(0);
+//            } else if (gamepad2.dpad_right) {
+//                Indexer.setPower(-1); //indexer on
+//                sleep(250);
+//                Indexer.setPower(0);
+//            } else {
+//                Indexer.setPower(0); //indexer off
+//            }
 
-            if (DR.getDistance(DistanceUnit.CM) < 4) {
-                Indexer.setPower(0);
+            if (DR.getDistance(DistanceUnit.CM) < 12) {
+                loaded = true;
             }
 
             //INTAKE SORT
@@ -285,16 +287,28 @@ public class DecodeTournamentTeleop extends LinearOpMode {
                 Intake.setPower(1); //intake forward
                 SorterLeft.setPower(1); //sorter forward
                 SorterRight.setPower(1);
-                //Indexer.setPower(1);
+                if (!loaded) {
+                    Indexer.setPower(1);
+                } else Indexer.setPower(0);
             } else {
                 Intake.setPower(0);
+                Indexer.setPower(0);
+            }
+
+            //ALL SHOOT
+            if (gamepad2.right_trigger > 0) {
+                loaded = false;
+                Intake.setPower(1);
+                SorterLeft.setPower(1);
+                SorterRight.setPower(1);
+                Indexer.setPower(1);
             }
 
             //SORT RETRIEVE
             if (gamepad2.left_trigger > 0) {
                 Intake.setPower(-1); //intake forward
-                SorterLeft.setPower(1); //sorter reverse
-                SorterRight.setPower(1);
+                SorterLeft.setPower(-1); //sorter reverse
+                SorterRight.setPower(-1);
             }
 
 //                if (gamepad2.b && gamepad2.bWasPressed() && ButtonNumber) {
@@ -326,6 +340,7 @@ public class DecodeTournamentTeleop extends LinearOpMode {
             telemetry.addData("FWP", fwp);
             telemetry.addData("DL", DL.getDistance(DistanceUnit.CM));
             telemetry.addData("DR", DR.getDistance(DistanceUnit.CM));
+            telemetry.addData("LOADED", loaded);
             double minRPM = 49;
             telemetry.addData((speedRPM > minRPM) ? "\nFLYWHEEL READY!!!!\n\n" : "\n\tWAIT\n\n", speedRPM);
             telemetry.update();
