@@ -1,8 +1,15 @@
 package Teleop;
 
+import com.qualcomm.hardware.rev.Rev2mDistanceSensor;
+import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.Servo;
 
 @TeleOp
 public class PIDF extends OpMode {
@@ -10,24 +17,182 @@ public class PIDF extends OpMode {
     public DcMotorEx fwr;
     public DcMotorEx fwl;
 
-    public double hv = 1500;
-    public double lv = 900;
+    public double hv = 1560;
+    public double lv = 800;
     public double targVel = hv;
-    public double p = 0;
+    public double p = 13.3;
     public double i = 0;
     public double d = 0;
-    public double f = 0;
+    public double f = 100;
 
-    double[] steps = {0.01, .1, 1, 10};
+    double[] steps = {0.0001, 0.001, 0.01, .1, 1.0, 10.0};
+
+    int index = 2;
+
+    private IMU imu;
+    private DcMotor FR;
+    private DcMotor FL;
+    private DcMotor BR;
+    private DcMotor BL;
+    private DcMotorEx FWL;
+    private DcMotorEx FWR;
+    private DcMotor Intake;
+    private CRServo SorterLeft;
+    private CRServo SorterRight;
+    private Rev2mDistanceSensor DL;
+    private Rev2mDistanceSensor DR;
+
+    private Servo RHS; //RightHoodServo
+
+    private Servo LHS; //LeftHoodServo
+    private DcMotor Indexer;
+    double throttle;
+    double fwpInc = 0.6;
+    double hoodPos = 0.4;
+    double fwp = 0;
+
+    boolean ButtonNumber;
+
+    boolean FlyWheelOn = true;
+
+    boolean fwOn = true;
+    boolean incupDeb = false;
+    boolean incdownDeb = false;
+    boolean hoodIncUp = false;
+    boolean hoodIncDown = false;
+    boolean indexerDeb = false;
+
+    boolean loaded = false;
+
+
 
     @Override
     public void init() {
+
+
+        imu = hardwareMap.get(IMU.class, "imu");
+        FR = hardwareMap.get(DcMotor.class, "FR");
+        FL = hardwareMap.get(DcMotor.class, "FL");
+        BR = hardwareMap.get(DcMotor.class, "BR");
+        BL = hardwareMap.get(DcMotor.class, "BL");
+        FWL = hardwareMap.get(DcMotorEx.class, "FlyWheelLeft");
+        FWR = hardwareMap.get(DcMotorEx.class, "FlyWheelRight");
+        Intake = hardwareMap.get(DcMotor.class, "Intake");
+        SorterLeft = hardwareMap.get(CRServo.class, "SorterLeft");
+        SorterRight = hardwareMap.get(CRServo.class, "SorterRight");
+        RHS = hardwareMap.get(Servo.class, "RightHoodServo");
+        LHS = hardwareMap.get(Servo.class, "LeftHoodServo");
+        Indexer = hardwareMap.get(DcMotor.class, "Indexer");
+        DL = hardwareMap.get(Rev2mDistanceSensor.class, "DL");
+        DR = hardwareMap.get(Rev2mDistanceSensor.class, "DR");
+
+        FL.setDirection(DcMotor.Direction.REVERSE);
+        BL.setDirection(DcMotor.Direction.REVERSE);
+
+        FL.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        FR.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        BL.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        BR.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+
+        FL.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        FR.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        BL.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        BR.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        FL.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        FR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        BL.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        BR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+        IMU.Parameters parameters = new IMU.Parameters(new RevHubOrientationOnRobot(
+                RevHubOrientationOnRobot.LogoFacingDirection.RIGHT,
+                RevHubOrientationOnRobot.UsbFacingDirection.UP));
+        imu.initialize(parameters);
+
+        FWL.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        FWL.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+//        FWL.setDirection(DcMotorEx.Direction.REVERSE);
+
+        FWR.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        FWR.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        FWR.setDirection(DcMotorEx.Direction.REVERSE);
+
+        Intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        Intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        Intake.setDirection(DcMotor.Direction.REVERSE);
+
+        SorterLeft.setDirection(CRServo.Direction.REVERSE);
+
+        Indexer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        Indexer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
         telemetry.addData("Status", "Initialized");
         telemetry.update();
+        fwr = hardwareMap.get(DcMotorEx.class, "FlyWheelRight");
+        fwl = hardwareMap.get(DcMotorEx.class, "FlyWheelLeft");
+        fwr.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        fwl.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        fwr.setDirection(DcMotorEx.Direction.REVERSE);
+        PIDFCoefficients pidfCof = new PIDFCoefficients(p, 0, 0, f);
+        fwr.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER, pidfCof);
+        fwl.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER, pidfCof);
+
+
 
     }
 
     @Override
     public void loop() {
+        if (gamepad1.yWasPressed()) {
+            targVel = (targVel == hv) ? lv : hv;
+        }
+        if (gamepad1.bWasPressed()){
+            index = (index + 1) % steps.length;
+        }
+        if (gamepad1.dpadLeftWasPressed()) {
+            f -= steps[index];
+        }
+        if (gamepad1.dpadRightWasPressed()) {
+            f += steps[index];
+        }
+        if (gamepad1.dpadUpWasPressed()) {
+            p += steps[index];
+        }
+        if (gamepad1.dpadDownWasPressed()) {
+            p -= steps[index];
+        }
+
+        PIDFCoefficients pidfCof = new PIDFCoefficients(p, 0, 0, f);
+        fwr.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER, pidfCof);
+        fwl.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER, pidfCof);
+
+        fwl.setVelocity(targVel);
+        fwr.setVelocity(targVel);
+
+        double curVelL = fwl.getVelocity();
+        double curVelR = fwr.getVelocity();
+        double error = ((curVelL + curVelR) / 2) - targVel;
+
+        //ALL SHOOT
+        if (gamepad2.right_trigger > 0) {
+            //loaded = false;
+            Intake.setPower(1);
+            SorterLeft.setPower(1);
+            SorterRight.setPower(1);
+            Indexer.setPower(1);
+        }
+
+        telemetry.addData("targVel", targVel);
+        telemetry.addData("fwr Current", "%.2f", fwr.getVelocity());
+        telemetry.addData("fwl Current", "%.2f", fwl.getVelocity());
+        telemetry.addData("error", "%.2f", error);
+
+        telemetry.addData("\np","%.4f", p);
+        telemetry.addData("f","%.4f", f);
+        telemetry.addData("Step Size", steps[index]);
+
+
+        telemetry.update();
+
     }
 }

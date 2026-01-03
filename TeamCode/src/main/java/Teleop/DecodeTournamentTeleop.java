@@ -38,7 +38,7 @@ public class DecodeTournamentTeleop extends LinearOpMode {
     private DcMotor Indexer;
     double throttle;
     double fwpInc = 0.6;
-    double hoodPos = 0.5;
+    double hoodPos = 0.4;
     double fwp = 0;
 
     boolean ButtonNumber;
@@ -108,11 +108,11 @@ public class DecodeTournamentTeleop extends LinearOpMode {
         imu.initialize(parameters);
 
         FWL.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        FWL.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        FWL.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 //        FWL.setDirection(DcMotorEx.Direction.REVERSE);
 
         FWR.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        FWR.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        FWR.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         FWR.setDirection(DcMotorEx.Direction.REVERSE);
 
         Intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -330,7 +330,7 @@ public class DecodeTournamentTeleop extends LinearOpMode {
             telemetry.addData("botHeading", botHeading);
             telemetry.addData("ButtonNumber = ", ButtonNumber);
             telemetry.addData("throttle", throttle);
-            telemetry.addData("speedRPM", speedRPM);
+            telemetry.addData("speedRPM", FWL.getVelocity());
             telemetry.addData("FL pose", FL.getCurrentPosition());
             telemetry.addData("FR pose", FR.getCurrentPosition());
             telemetry.addData("BR pose", BR.getCurrentPosition());
@@ -343,6 +343,8 @@ public class DecodeTournamentTeleop extends LinearOpMode {
             telemetry.addData("LOADED", loaded);
             double minRPM = 49;
             telemetry.addData((speedRPM > minRPM) ? "\nFLYWHEEL READY!!!!\n\n" : "\n\tWAIT\n\n", speedRPM);
+
+            telemetry.addData("\nFWL", FWL.getVelocity());
             telemetry.update();
         }
     }
