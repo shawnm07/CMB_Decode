@@ -72,7 +72,7 @@ public class PIDF extends OpMode {
     double aimthresh = 1;
     double maxPower = 1;
     double offset = 0.1;
-    double PowerMult = 0.3;
+    double PowerMult = 0.15;
     public double aimPower = 0;
     public double maxAimDelta = 0.1;
     public double desiredAimPower = 0;
@@ -102,6 +102,7 @@ public class PIDF extends OpMode {
         //ll
         ll = hardwareMap.get(Limelight3A.class, "limelight");
         ll.pipelineSwitch(0);
+        ll.start();
 
         FL.setDirection(DcMotor.Direction.REVERSE);
         BL.setDirection(DcMotor.Direction.REVERSE);
@@ -243,10 +244,10 @@ public class PIDF extends OpMode {
 
                 aimPower += Range.clip(desiredAimPower - aimPower, -maxAimDelta, maxAimDelta);
 
-                FL.setPower(-aimPower);
-                BL.setPower(-aimPower);
-                FR.setPower(aimPower);
-                BR.setPower(aimPower);
+                FL.setPower(aimPower);
+                BL.setPower(aimPower);
+                FR.setPower(-aimPower);
+                BR.setPower(-aimPower);
 
 
             } else Stop();
