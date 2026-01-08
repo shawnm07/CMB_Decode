@@ -72,13 +72,13 @@ public final class MecanumDrive {
                 RevHubOrientationOnRobot.UsbFacingDirection.UP;
 
         // drive model parameters
-        public double inPerTick = 0.00196513844;
-        public double lateralInPerTick = 0.001579836563491628;
-        public double trackWidthTicks = 7173.410344300822;
+        public double inPerTick = 0.00197363227;
+        public double lateralInPerTick = 0.0015389419339812101;
+        public double trackWidthTicks = 6443.184949575608;
 
         // feedforward parameters (in tick units)
-        public double kS = 1.1281151951166106;
-        public double kV = 0.00047557837019842144;
+        public double kS = 1.130718873542766;
+        public double kV = 0.0004842330164088573;
         public double kA = 0.0001;
 
         // path profile parameters (in inches)
@@ -91,14 +91,43 @@ public final class MecanumDrive {
         public double maxAngAccel = Math.PI;
 
         // path controller gains
-        public double axialGain = 6;
+        public double axialGain = 5;
         public double lateralGain = 2;
-        public double headingGain = 3; // shared with turn
+        public double headingGain = 2; // shared with turn
 
         public double axialVelGain = 0.0;
         public double lateralVelGain = 0.0;
         public double headingVelGain = 0.0; // shared with turn
     }
+
+//        // drive model parameters
+//        public double inPerTick = 0.00196513844;
+//        public double lateralInPerTick = 0.001579836563491628;
+//        public double trackWidthTicks = 7173.410344300822;
+//
+//        // feedforward parameters (in tick units)
+//        public double kS = 1.1281151951166106;
+//        public double kV = 0.00047557837019842144;
+//        public double kA = 0.0001;
+//
+//        // path profile parameters (in inches)
+//        public double maxWheelVel = 50;
+//        public double minProfileAccel = -30;
+//        public double maxProfileAccel = 50;
+//
+//        // turn profile parameters (in radians)
+//        public double maxAngVel = Math.PI; // shared with path
+//        public double maxAngAccel = Math.PI;
+//
+//        // path controller gains
+//        public double axialGain = 6;
+//        public double lateralGain = 2;
+//        public double headingGain = 3; // shared with turn
+//
+//        public double axialVelGain = 0.0;
+//        public double lateralVelGain = 0.0;
+//        public double headingVelGain = 0.0; // shared with turn
+//    }
 
     public static Params PARAMS = new Params();
 
