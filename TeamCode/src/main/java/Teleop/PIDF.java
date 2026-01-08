@@ -59,7 +59,7 @@ public class PIDF extends OpMode {
 
     boolean FlyWheelOn = true;
 
-    boolean fwOn = true;
+    boolean fwOn = false;
     boolean incupDeb = false;
     boolean incdownDeb = false;
     boolean hoodIncUp = false;
@@ -161,6 +161,9 @@ public class PIDF extends OpMode {
 
     @Override
     public void loop() {
+        if (gamepad1.xWasPressed()){
+            fwOn = !fwOn;
+        }
         if (gamepad1.yWasPressed()) {
             targVel = (targVel == hv) ? lv : hv;
         }
@@ -184,8 +187,8 @@ public class PIDF extends OpMode {
         fwr.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER, pidfCof);
         fwl.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER, pidfCof);
 
-        fwl.setVelocity(targVel);
-        fwr.setVelocity(targVel);
+        fwl.setVelocity(fwOn ? targVel : 0);
+        fwr.setVelocity(fwOn ? targVel : 0);
 
         double curVelL = fwl.getVelocity();
         double curVelR = fwr.getVelocity();
@@ -202,7 +205,7 @@ public class PIDF extends OpMode {
         }
 
         //ALL SHOOT
-        if (gamepad2.right_trigger > 0) {
+        if (gamepad1.right_trigger > 0) {
             //loaded = false;
             Intake.setPower(1);
             SorterLeft.setPower(1);
@@ -253,9 +256,10 @@ public class PIDF extends OpMode {
             } else Stop();
             } else Stop();
 
-        telemetry.addData("\nLL valid", llr != null && llr.isValid());
+        telemetry.addData("LL valid", llr != null && llr.isValid());
         telemetry.addData("tx", llr != null ? llr.getTx() : 0);
         telemetry.addData("aimPower", aimPower);
+        telemetry.addLine("\n");
     }
 
     public void Stop() {
