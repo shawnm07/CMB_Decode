@@ -20,10 +20,10 @@ public class PIDF extends OpMode {
     public double hv = 1560;
     public double lv = 800;
     public double targVel = hv;
-    public double p = 13.3;
+    public double p = 100;
     public double i = 0;
     public double d = 0;
-    public double f = 100;
+    public double f = 13.5;
 
     double[] steps = {0.0001, 0.001, 0.01, .1, 1.0, 10.0};
 
@@ -180,7 +180,15 @@ public class PIDF extends OpMode {
             SorterLeft.setPower(1);
             SorterRight.setPower(1);
             Indexer.setPower(1);
+        } else {
+            Intake.setPower(0);
+            SorterLeft.setPower(0);
+            SorterRight.setPower(0);
+            Indexer.setPower(0);
         }
+
+        RHS.setPosition(hoodPos); //RHS REVERSED
+        LHS.setPosition(1-hoodPos);
 
         telemetry.addData("targVel", targVel);
         telemetry.addData("fwr Current", "%.2f", fwr.getVelocity());
