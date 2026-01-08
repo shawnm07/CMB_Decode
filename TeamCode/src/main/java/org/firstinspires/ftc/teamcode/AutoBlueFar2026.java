@@ -8,8 +8,10 @@ import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.ParallelAction;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.SequentialAction;
+import com.acmerobotics.roadrunner.SleepAction;
 import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
 import com.acmerobotics.roadrunner.Vector2d;
+import com.acmerobotics.roadrunner.VelConstraint;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.hardware.rev.Rev2mDistanceSensor;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
@@ -57,7 +59,7 @@ public class AutoBlueFar2026 extends LinearOpMode {
     boolean hoodIncDown = false;
     boolean indexerDeb = false;
 
-    boolean loaded = false;
+    boolean loaded = true; //used to be false
 
     long lastPressTime = 0;
     long debounceDelay = 200; // milliseconds, adjust as needed
@@ -69,7 +71,6 @@ public class AutoBlueFar2026 extends LinearOpMode {
     public double getDistanceRight() {
         return DR.getDistance(DistanceUnit.CM);
     }
-
 
     @Override
     public void runOpMode() {
@@ -129,7 +130,7 @@ public class AutoBlueFar2026 extends LinearOpMode {
 
         Indexer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         Indexer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        Indexer.setDirection(DcMotor.Direction.REVERSE);
+//        Indexer.setDirection(DcMotor.Direction.REVERSE);
 
         Pose2d initialPose = new Pose2d(62, -16, Math.toRadians(180)); //y used to be 64 new Pose2d(10, -53, Math.toRadians(90)
         MecanumDrive drive = new MecanumDrive(hardwareMap, initialPose);
@@ -137,78 +138,88 @@ public class AutoBlueFar2026 extends LinearOpMode {
         TrajectoryActionBuilder MovetoShoot = drive.actionBuilder(initialPose)
                 .turnTo(Math.toRadians(215));
 
-        TrajectoryActionBuilder PickUpPos = drive.actionBuilder(initialPose)
-                .strafeToLinearHeading(new Vector2d(42, -22), Math.toRadians(90)) // X for both used to be 32
-                .strafeToConstantHeading(new Vector2d(42, -65)); // Y used to be -55
+        TrajectoryActionBuilder PickUpPos1 = drive.actionBuilder(initialPose)
+                .splineToLinearHeading(new Pose2d(32, -55, Math.toRadians(270)), Math.toRadians(270));
+//                .strafeToLinearHeading(new Vector2d(42, -22), Math.toRadians(90)) // X for both used to be 32
+//                .strafeToConstantHeading(new Vector2d(42, -65)); // Y used to be -55
 
-        TrajectoryActionBuilder ShootPos = drive.actionBuilder(initialPose)
-                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
+        TrajectoryActionBuilder ShootPos1 = drive.actionBuilder(initialPose)
+                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(200));
+
+//                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
+
+        TrajectoryActionBuilder PickUpPos2 = drive.actionBuilder(initialPose)
+                .turnTo(Math.toRadians(200))
+                .splineToLinearHeading(new Pose2d(7,-55, Math.toRadians(270)), Math.toRadians(270));
+
+        TrajectoryActionBuilder ShootPos2 = drive.actionBuilder(initialPose)
+                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(200));
+
+        TrajectoryActionBuilder PickUpPos3 = drive.actionBuilder(initialPose)
+                .turnTo(Math.toRadians(199))
+                .splineToLinearHeading(new Pose2d(-15,-55, Math.toRadians(270)), Math.toRadians(270));
+
+        TrajectoryActionBuilder ShootPos3 = drive.actionBuilder(initialPose)
+                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(200));
 
         waitForStart();
 
         if (isStopRequested()) return;
 //        while (opModeIsActive()) {
         Actions.runBlocking(new SequentialAction(
-                            new ParallelAction(
-                                    MovetoShoot.build(),
-                                    shootFar()
-                            ),
-                            wait2k(),
-                            indexer(),
-                            intaketoShoot(),
-                            indexer(),
-                            wait2k(), //add wait here?
-                            indexer(),
-                            intaketoShoot(),
-                            indexer(),
-                            wait2k(),
-                            indexer(),
-                            intaketoShoot(),
-                            new ParallelAction(
-                            flyWheelOff(),
-                            PickUpPos.build(),
-//                                new SequentialAction(
-                                intakeThreetoShoot(),
-                                indexer()
-//                                )
-                            )
-//                            ShootPos.build()
-//                        wait2k()
+                            MovetoShoot.build(),
+                            PickUpPos1.build(),
+                            ShootPos1.build()
+//                            PickUpPos2.build(),
+//                            ShootPos2.build(),
+//                            PickUpPos3.build(),
+//                            ShootPos3.build()
+
+//                            new ParallelAction(
+//                                    MovetoShoot.build(),
+//                                    flyWheelFar()
+//                            ),
+//                        new SleepAction(2.0),
+//                        shootAll2026(),
+//                        new SleepAction(3.0)
+
+//                            indexer(),
+//                            intaketoShoot(),
+//                            indexer(),
+//                            wait2k(), //add wait here?
+//                            indexer(),
+//                            intaketoShoot(),
+//                            indexer(),
+//                            wait2k(),
+//                            indexer(),
+//                            intaketoShoot(),
+//                            new ParallelAction(
+//                            flyWheelOff(),
+//                            PickUpPos.build(),
+//                                intakeThreetoShoot(),
+//                                indexer()
+//                            )
                     )
             );
-//            return;
+            return;
         }
-//    }
 
-    public Action shootFar() {
-        return new ShootFar();
+    public Action flyWheelFar() {
+        return new FlyWheelFar();
     }
 
     public Action flyWheelOff() {
         return new FlyWheelOff();
     }
 
-    public Action indexer() {
-        return new Indexer();
+    public Action intaketoShoot2026() {
+        return new IntaketoShoot2026();
+    }
+    public Action shootAll2026() {
+        return new ShootAll2026();
     }
 
-    public Action wait2k() {
-        return new Wait2k();
-    }
-    public Action wait3k() {
-        return new Wait3k();
-    }
-    public Action intaketoShoot() {
-        return new IntaketoShoot();
-    }
-    public Action intakeThreetoShoot() {
-        return new IntakeThreetoShoot();
-    }
-    public Action intakeThreetoShootOff() {
-        return new IntakeThreetoShootOff();
-    }
-
-    class ShootFar implements Action {
+    class FlyWheelFar implements Action {
         // checks if the lift motor has been powered on
         private boolean initialized = false;
 
@@ -217,7 +228,7 @@ public class AutoBlueFar2026 extends LinearOpMode {
         public boolean run(@NonNull TelemetryPacket packet) {
             // powers on motor, if it is not on
             if (!initialized) {
-                FWL.setPower(0.7); //used to be 0.8
+                FWL.setPower(0.7); //used to be 0.8 //should this be set to FWP?
                 FWR.setPower(0.7);
                 initialized = true;
             }
@@ -243,103 +254,41 @@ public class AutoBlueFar2026 extends LinearOpMode {
         }
 
     }
-    class Indexer implements Action {
-        // checks if the lift motor has been powered on
-        private boolean initialized = false;
 
-        // actions are formatted via telemetry packets as below
+    class IntaketoShoot2026 implements Action {
+        private boolean initialized = false;
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
             // powers on motor, if it is not on
             if (!initialized) {
-                Indexer.setPower(1);
-                sleep(250);
-                Indexer.setPower(0);
-                initialized = true;
-            }
-            return false;
-
-        }
-    }
-    class Wait2k implements Action {
-        // checks if the lift motor has been powered on
-        private boolean initialized = false;
-
-        // actions are formatted via telemetry packets as below
-        @Override
-        public boolean run(@NonNull TelemetryPacket packet) {
-            // powers on motor, if it is not on
-            if (!initialized) {
-                sleep(2000);
+                    SorterLeft.setPower(1); //sorter forward
+                    SorterRight.setPower(1);
+                    Intake.setPower(1); //intake forward
+                    if (!loaded) {
+                        Indexer.setPower(1);
+                    } else Indexer.setPower(0);
                 initialized = true;
             }
             return false;
         }
     }
 
-    class Wait3k implements Action {
-        // checks if the lift motor has been powered on
+    class ShootAll2026 implements Action {
         private boolean initialized = false;
-
-        // actions are formatted via telemetry packets as below
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
             // powers on motor, if it is not on
             if (!initialized) {
-                sleep(3000);
+                    loaded = false;
+                    //Intake.setPower(1);
+                    SorterLeft.setPower(1);
+                    SorterRight.setPower(1);
+                    Indexer.setPower(1);
                 initialized = true;
             }
             return false;
         }
     }
 
-    class IntaketoShoot implements Action {
-        private boolean initialized = false;
-        @Override
-        public boolean run(@NonNull TelemetryPacket packet) {
-            // powers on motor, if it is not on
-            if (!initialized) {
-                Intake.setPower(1); //intake forward
-                SorterLeft.setPower(1); //sorter forward
-                SorterRight.setPower(1);
-                sleep(250); //250
-                Intake.setPower(0);
-                SorterLeft.setPower(0);
-                SorterRight.setPower(0);
-                initialized = true;
-            }
-            return false;
-        }
-    }
-
-    class IntakeThreetoShoot implements Action {
-        private boolean initialized = false;
-        @Override
-        public boolean run(@NonNull TelemetryPacket packet) {
-            // powers on motor, if it is not on
-            if (!initialized) {
-                Intake.setPower(1); //intake forward
-                SorterLeft.setPower(1); //sorter forward
-                SorterRight.setPower(1);
-                initialized = true;
-            }
-            return false;
-        }
-    }
-
-    class IntakeThreetoShootOff implements Action {
-        private boolean initialized = false;
-        @Override
-        public boolean run(@NonNull TelemetryPacket packet) {
-            // powers on motor, if it is not on
-            if (!initialized) {
-                Intake.setPower(0); //intake forward
-                SorterLeft.setPower(0); //sorter forward
-                SorterRight.setPower(0);
-                initialized = true;
-            }
-            return false;
-        }
-    }
 
 }

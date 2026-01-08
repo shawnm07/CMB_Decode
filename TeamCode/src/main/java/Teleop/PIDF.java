@@ -1,5 +1,7 @@
 package Teleop;
 
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.rev.Rev2mDistanceSensor;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -10,12 +12,14 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.Range;
 
 @TeleOp
 public class PIDF extends OpMode {
 
     public DcMotorEx fwr;
     public DcMotorEx fwl;
+    private Limelight3A ll;
 
     public double hv = 1560;
     public double lv = 800;
@@ -64,6 +68,15 @@ public class PIDF extends OpMode {
 
     boolean loaded = false;
 
+    //------------AIM----------
+    double aimthresh = 1;
+    double maxPower = 1;
+    double offset = 0.1;
+    double PowerMult = 0.3;
+    public double aimPower = 0;
+    public double maxAimDelta = 0.1;
+    public double desiredAimPower = 0;
+
 
 
     @Override
@@ -85,6 +98,10 @@ public class PIDF extends OpMode {
         Indexer = hardwareMap.get(DcMotor.class, "Indexer");
         DL = hardwareMap.get(Rev2mDistanceSensor.class, "DL");
         DR = hardwareMap.get(Rev2mDistanceSensor.class, "DR");
+
+        //ll
+        ll = hardwareMap.get(Limelight3A.class, "limelight");
+        ll.pipelineSwitch(0);
 
         FL.setDirection(DcMotor.Direction.REVERSE);
         BL.setDirection(DcMotor.Direction.REVERSE);
@@ -173,6 +190,16 @@ public class PIDF extends OpMode {
         double curVelR = fwr.getVelocity();
         double error = ((curVelL + curVelR) / 2) - targVel;
 
+        //------------AIM----------
+        if (gamepad1.a) {
+            Aim();
+        } else { //REMOVE WHEN IMPLEMENTED!!!
+            FL.setPower(0);
+            BL.setPower(0);
+            FR.setPower(0);
+            BR.setPower(0);
+        }
+
         //ALL SHOOT
         if (gamepad2.right_trigger > 0) {
             //loaded = false;
@@ -203,4 +230,37 @@ public class PIDF extends OpMode {
         telemetry.update();
 
     }
+
+    public void Aim() {
+        LLResult llr = ll.getLatestResult();
+
+        if(llr!=null&&llr.isValid()) {
+            if (Math.abs(llr.getTx()) > aimthresh) {
+
+                double txSign = Math.signum(llr.getTx());
+                desiredAimPower = maxPower * (llr.getTx()*PowerMult)-(txSign*offset);
+                desiredAimPower = Range.clip(desiredAimPower, -maxPower, maxPower);
+
+                aimPower += Range.clip(desiredAimPower - aimPower, -maxAimDelta, maxAimDelta);
+
+                FL.setPower(-aimPower);
+                BL.setPower(-aimPower);
+                FR.setPower(aimPower);
+                BR.setPower(aimPower);
+
+
+            } else Stop();
+            } else Stop();
+
+        telemetry.addData("\nLL valid", llr != null && llr.isValid());
+        telemetry.addData("tx", llr != null ? llr.getTx() : 0);
+        telemetry.addData("aimPower", aimPower);
+    }
+
+    public void Stop() {
+        aimPower = 0;
+        FL.setPower(0); BL.setPower(0);
+        FR.setPower(0); BR.setPower(0);
+    }
 }
+

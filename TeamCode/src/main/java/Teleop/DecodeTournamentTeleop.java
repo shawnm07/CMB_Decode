@@ -275,12 +275,12 @@ public class DecodeTournamentTeleop extends LinearOpMode {
                 loaded = true;
             }
 
-            //INTAKE SORT
-            if (gamepad2.back) {
-                Intake.setPower(1); //intake forward
-                SorterLeft.setPower(-1); //sorter reverse
-                SorterRight.setPower(-1);
-            }
+//            //INTAKE SORT
+//            if (gamepad2.back) {
+//                Intake.setPower(1); //intake forward
+//                SorterLeft.setPower(-1); //sorter reverse
+//                SorterRight.setPower(-1);
+//            }
 
             //INTAKE SHOOT
             if (gamepad2.left_bumper) {
