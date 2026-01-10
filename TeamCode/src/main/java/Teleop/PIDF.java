@@ -71,10 +71,10 @@ public class PIDF extends OpMode {
     //------------AIM----------
     double aimthresh = 1;
     double maxPower = 1;
-    double offset = 0.07;
-    double PowerMult = 0.2;
+    double offset = 0.14;
+    double PowerMult = 0.04;
     public double aimPower = 0;
-    public double maxAimDelta = 0.1;
+    public double maxAimDelta = 0.05;
     public double desiredAimPower = 0;
     public boolean threshOffsetToggle = false;
     public int var = 0;
@@ -229,10 +229,7 @@ public class PIDF extends OpMode {
         if (gamepad1.a) {
             Aim();
         } else { //REMOVE WHEN IMPLEMENTED!!!
-            FL.setPower(0);
-            BL.setPower(0);
-            FR.setPower(0);
-            BR.setPower(0);
+            Stop(true);
         }
 
         //ALL SHOOT
@@ -287,10 +284,12 @@ public class PIDF extends OpMode {
                 desiredAimPower = maxPower * (tx*PowerMult)-(txSign*offset);
                 desiredAimPower = Range.clip(desiredAimPower, -maxPower, maxPower);
 
-            } else desiredAimPower = 0;
+                aimPower += Range.clip(desiredAimPower - aimPower, -maxDelta, maxDelta);
+                setTurn(desiredAimPower);
 
-            aimPower += Range.clip(desiredAimPower - aimPower, -maxDelta, maxDelta);
-            setTurn(aimPower);
+            } else Stop(true);
+
+
 
         } else Stop(false);
 

@@ -145,7 +145,7 @@ public class AutoBlueFar2026 extends LinearOpMode {
         MecanumDrive drive = new MecanumDrive(hardwareMap, initialPose);
 
         TrajectoryActionBuilder MovetoShoot = drive.actionBuilder(initialPose)
-                .turnTo(Math.toRadians(215));
+                .turnTo(Math.toRadians(218));
 
         TrajectoryActionBuilder PickUpPos1 = MovetoShoot.endTrajectory().fresh()
                 .splineToLinearHeading(new Pose2d(27, -55, Math.toRadians(270)), Math.toRadians(270));
@@ -157,18 +157,18 @@ public class AutoBlueFar2026 extends LinearOpMode {
 //                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
 
         TrajectoryActionBuilder PickUpPos2 = ShootPos1.endTrajectory().fresh()
-                .turnTo(Math.toRadians(214))
+                .turnTo(Math.toRadians(217))
                 .splineToLinearHeading(new Pose2d(2,-55, Math.toRadians(270)), Math.toRadians(270));
 
         TrajectoryActionBuilder ShootPos2 = PickUpPos2.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(60, -16), Math.toRadians(215));
+                .strafeToLinearHeading(new Vector2d(60, -16), Math.toRadians(218));
 
         TrajectoryActionBuilder PickUpPos3 = ShootPos2.endTrajectory().fresh()
-                .turnTo(Math.toRadians(214))
+                .turnTo(Math.toRadians(217))
                 .splineToLinearHeading(new Pose2d(-21,-55, Math.toRadians(270)), Math.toRadians(270));
 
         TrajectoryActionBuilder ShootPos3 = PickUpPos3.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(60, -16), Math.toRadians(215));
+                .strafeToLinearHeading(new Vector2d(60, -16), Math.toRadians(218));
 
         waitForStart();
 
@@ -190,10 +190,31 @@ public class AutoBlueFar2026 extends LinearOpMode {
                 ),
 
                 ShootPos1.build(),
-                PickUpPos2.build(),
+
+                intaketoShoot2026Off(),
+                shootAll2026(),
+                new SleepAction(2.0),
+
+                new ParallelAction(
+                    intaketoShoot2026(10000),
+                    PickUpPos2.build()
+                ),
                 ShootPos2.build(),
-                PickUpPos3.build(),
-                ShootPos3.build()
+
+                intaketoShoot2026Off(),
+                shootAll2026(),
+                new SleepAction(2.0),
+
+                new ParallelAction(
+                    intaketoShoot2026(10000),
+                    PickUpPos3.build()
+                ),
+
+                ShootPos3.build(),
+
+                intaketoShoot2026Off(),
+                shootAll2026(),
+                new SleepAction(2.0)
 
 //
 //
