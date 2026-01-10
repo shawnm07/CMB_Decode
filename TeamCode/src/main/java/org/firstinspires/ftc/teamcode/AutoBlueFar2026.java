@@ -10,6 +10,7 @@ import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.SleepAction;
 import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
+import com.acmerobotics.roadrunner.TranslationalVelConstraint;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.VelConstraint;
 import com.acmerobotics.roadrunner.ftc.Actions;
@@ -145,30 +146,43 @@ public class AutoBlueFar2026 extends LinearOpMode {
         MecanumDrive drive = new MecanumDrive(hardwareMap, initialPose);
 
         TrajectoryActionBuilder MovetoShoot = drive.actionBuilder(initialPose)
-                .turnTo(Math.toRadians(218));
+                .strafeToConstantHeading(new Vector2d(58, -16))
+                .turnTo(Math.toRadians(202));
 
         TrajectoryActionBuilder PickUpPos1 = MovetoShoot.endTrajectory().fresh()
-                .splineToLinearHeading(new Pose2d(27, -55, Math.toRadians(270)), Math.toRadians(270));
-//                .strafeToLinearHeading(new Vector2d(42, -22), Math.toRadians(90)) // X for both used to be 32
+                .splineToLinearHeading(new Pose2d(29.5, -38, Math.toRadians(270)), Math.toRadians(270))
+                .lineToY(-55, new TranslationalVelConstraint(85.0));
+        //                .strafeToLinearHeading(new Vector2d(42, -22), Math.toRadians(90)) // X for both used to be 32
 //                .strafeToConstantHeading(new Vector2d(42, -65)); // Y used to be -55
 
         TrajectoryActionBuilder ShootPos1 = PickUpPos1.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(60, -16), Math.toRadians(207));
+                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(202), new TranslationalVelConstraint(85.0));
 //                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
 
         TrajectoryActionBuilder PickUpPos2 = ShootPos1.endTrajectory().fresh()
-                .turnTo(Math.toRadians(217))
-                .splineToLinearHeading(new Pose2d(2,-55, Math.toRadians(270)), Math.toRadians(270));
+                .turnTo(Math.toRadians(201))
+                .splineToLinearHeading(new Pose2d(3,-38, Math.toRadians(270)), Math.toRadians(270))
+                .lineToY(-55, new TranslationalVelConstraint(85.0));
 
         TrajectoryActionBuilder ShootPos2 = PickUpPos2.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(60, -16), Math.toRadians(218));
+                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(202), new TranslationalVelConstraint(85.0));;
 
         TrajectoryActionBuilder PickUpPos3 = ShootPos2.endTrajectory().fresh()
-                .turnTo(Math.toRadians(217))
-                .splineToLinearHeading(new Pose2d(-21,-55, Math.toRadians(270)), Math.toRadians(270));
+                .turnTo(Math.toRadians(201))
+                .splineToLinearHeading(new Pose2d(-21,-59, Math.toRadians(270)), Math.toRadians(270));
 
         TrajectoryActionBuilder ShootPos3 = PickUpPos3.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(60, -16), Math.toRadians(218));
+                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(192), new TranslationalVelConstraint(75.0)); //used to be 202
+
+//                .turnTo(Math.toRadians(269))
+//                .splineToLinearHeading(new Pose2d(58,-16, Math.toRadians(202)), Math.toRadians(202), new TranslationalVelConstraint(75.0));;
+
+//                .strafeToConstantHeading(new Vector2d(53, -16), new TranslationalVelConstraint(75.0))
+//                .turnTo(Math.toRadians(202)
+//                );
+        TrajectoryActionBuilder End = ShootPos3.endTrajectory().fresh()
+                .strafeToLinearHeading(new Vector2d(40, -16), Math.toRadians(202), new TranslationalVelConstraint(100.0));;
+
 
         waitForStart();
 
@@ -179,9 +193,9 @@ public class AutoBlueFar2026 extends LinearOpMode {
                         flyWheelFar(),
                         MovetoShoot.build()
                 ),
-                new SleepAction(2.0),
+                //new SleepAction(1.0), //used to be 2.0
                 shootAll2026(),
-                new SleepAction(2.0),
+                new SleepAction(1.0),
                 shootAll2026Off(),
 
                 new ParallelAction(
@@ -193,7 +207,7 @@ public class AutoBlueFar2026 extends LinearOpMode {
 
                 intaketoShoot2026Off(),
                 shootAll2026(),
-                new SleepAction(2.0),
+                new SleepAction(1.0),
 
                 new ParallelAction(
                     intaketoShoot2026(10000),
@@ -203,7 +217,7 @@ public class AutoBlueFar2026 extends LinearOpMode {
 
                 intaketoShoot2026Off(),
                 shootAll2026(),
-                new SleepAction(2.0),
+                new SleepAction(1.0),
 
                 new ParallelAction(
                     intaketoShoot2026(10000),
@@ -214,7 +228,8 @@ public class AutoBlueFar2026 extends LinearOpMode {
 
                 intaketoShoot2026Off(),
                 shootAll2026(),
-                new SleepAction(2.0)
+                new SleepAction(1.0),
+                End.build()
 
 //
 //
@@ -283,6 +298,7 @@ public class AutoBlueFar2026 extends LinearOpMode {
                 RHS.setPosition(hoodPos); //RHS REVERSED
                 LHS.setPosition(1-hoodPos);
                 initialized = true;
+
             }
             return false;
         }
@@ -370,6 +386,10 @@ public class AutoBlueFar2026 extends LinearOpMode {
         private boolean initialized = false;
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
+            if (FWL.getVelocity() < (farVel-100)) {
+
+                return true;
+            }
             // powers on motor, if it is not on
             if (!initialized) {
                     loaded = false;
