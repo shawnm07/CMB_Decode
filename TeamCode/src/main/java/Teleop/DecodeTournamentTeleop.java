@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
 
@@ -51,6 +52,13 @@ public class DecodeTournamentTeleop extends LinearOpMode {
     boolean hoodIncUp = false;
     boolean hoodIncDown = false;
     boolean indexerDeb = false;
+    public double hv = 1560;
+    public double lv = 800;
+    public double targVel = hv;
+    public double p = 100;
+    public double i = 0;
+    public double d = 0;
+    public double f = 13.5;
 
     boolean loaded = false;
 
@@ -107,13 +115,14 @@ public class DecodeTournamentTeleop extends LinearOpMode {
                 RevHubOrientationOnRobot.UsbFacingDirection.UP));
         imu.initialize(parameters);
 
-        FWL.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        FWL.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-//        FWL.setDirection(DcMotorEx.Direction.REVERSE);
-
-        FWR.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        FWR.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        FWR = hardwareMap.get(DcMotorEx.class, "FlyWheelRight");
+        FWL = hardwareMap.get(DcMotorEx.class, "FlyWheelLeft");
+        FWR.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        FWL.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
         FWR.setDirection(DcMotorEx.Direction.REVERSE);
+        PIDFCoefficients pidfCof = new PIDFCoefficients(p, 0, 0, f);
+        FWR.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER, pidfCof);
+        FWL.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER, pidfCof);
 
         Intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         Intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -176,9 +185,11 @@ public class DecodeTournamentTeleop extends LinearOpMode {
             //FLYWHEEL ALTERNATE
             if (gamepad2.x || gamepad1.y) {
                 fwp = 1;//far zone best
+                fwOn = true;
             }
             if (gamepad2.b || gamepad1.a) {
                 fwp = 0; //far zone best
+                fwOn = false;
             }
             if (gamepad1.b || gamepad2.y) {
                 fwp = fwpInc; //0.8
@@ -321,8 +332,8 @@ public class DecodeTournamentTeleop extends LinearOpMode {
 //                    ButtonNumber = false;
 //                }
 
-            FWL.setPower(fwp);
-            FWR.setPower(fwp);
+            FWL.setVelocity(fwOn ? targVel : 0);
+            FWR.setVelocity(fwOn ? targVel : 0);
             RHS.setPosition(hoodPos); //RHS REVERSED
             LHS.setPosition(1-hoodPos);
 
