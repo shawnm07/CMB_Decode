@@ -21,6 +21,7 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -58,6 +59,11 @@ public class AutoBlueFar2026 extends LinearOpMode {
     boolean hoodIncUp = false;
     boolean hoodIncDown = false;
     boolean indexerDeb = false;
+    public double p = 100;
+    public double i = 0;
+    public double d = 0;
+    public double f = 13.5;
+    public double farVel = 1540;
 
     boolean loaded = true; //used to be false
 
@@ -116,11 +122,14 @@ public class AutoBlueFar2026 extends LinearOpMode {
 
         FWL.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         FWL.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-//        FWL.setDirection(DcMotorEx.Direction.REVERSE);
 
         FWR.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         FWR.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         FWR.setDirection(DcMotorEx.Direction.REVERSE);
+
+        PIDFCoefficients pidfCof = new PIDFCoefficients(p, 0, 0, f);
+        FWR.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER, pidfCof);
+        FWL.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER, pidfCof);
 
         Intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         Intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -136,7 +145,7 @@ public class AutoBlueFar2026 extends LinearOpMode {
         MecanumDrive drive = new MecanumDrive(hardwareMap, initialPose);
 
         TrajectoryActionBuilder MovetoShoot = drive.actionBuilder(initialPose)
-                .turnTo(Math.toRadians(207));
+                .turnTo(Math.toRadians(209));
 
         TrajectoryActionBuilder PickUpPos1 = MovetoShoot.endTrajectory().fresh()
                 .splineToLinearHeading(new Pose2d(27, -55, Math.toRadians(270)), Math.toRadians(270));
@@ -144,22 +153,22 @@ public class AutoBlueFar2026 extends LinearOpMode {
 //                .strafeToConstantHeading(new Vector2d(42, -65)); // Y used to be -55
 
         TrajectoryActionBuilder ShootPos1 = PickUpPos1.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(60, -16), Math.toRadians(207));
+                .strafeToLinearHeading(new Vector2d(60, -16), Math.toRadians(209));
 //                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
 
         TrajectoryActionBuilder PickUpPos2 = ShootPos1.endTrajectory().fresh()
-                .turnTo(Math.toRadians(206))
+                .turnTo(Math.toRadians(208))
                 .splineToLinearHeading(new Pose2d(2,-55, Math.toRadians(270)), Math.toRadians(270));
 
         TrajectoryActionBuilder ShootPos2 = PickUpPos2.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(60, -16), Math.toRadians(207));
+                .strafeToLinearHeading(new Vector2d(60, -16), Math.toRadians(209));
 
         TrajectoryActionBuilder PickUpPos3 = ShootPos2.endTrajectory().fresh()
-                .turnTo(Math.toRadians(206))
+                .turnTo(Math.toRadians(208))
                 .splineToLinearHeading(new Pose2d(-21,-55, Math.toRadians(270)), Math.toRadians(270));
 
         TrajectoryActionBuilder ShootPos3 = PickUpPos3.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(60, -16), Math.toRadians(207));
+                .strafeToLinearHeading(new Vector2d(60, -16), Math.toRadians(209));
 
         waitForStart();
 
@@ -172,9 +181,9 @@ public class AutoBlueFar2026 extends LinearOpMode {
                         ),
                         new SleepAction(2.0),
                         shootAll2026(),
-                        new SleepAction(1.0),
+                        new SleepAction(2.0),
                         shootAll2026Off(),
-                        intaketoShoot2026(),
+                        intaketoShoot2026(10000),
                             PickUpPos1.build(),
                             ShootPos1.build(),
                             PickUpPos2.build(),
@@ -219,9 +228,10 @@ public class AutoBlueFar2026 extends LinearOpMode {
         return new FlyWheelOff();
     }
 
-    public Action intaketoShoot2026() {
-        return new IntaketoShoot2026();
+    public Action intaketoShoot2026(long timeoutMs) {
+        return new IntaketoShoot2026(timeoutMs);
     }
+
     public Action shootAll2026() {
         return new ShootAll2026();
     }
@@ -243,8 +253,10 @@ public class AutoBlueFar2026 extends LinearOpMode {
         public boolean run(@NonNull TelemetryPacket packet) {
             // powers on motor, if it is not on
             if (!initialized) {
-                FWL.setPower(0.7); //used to be 0.8 //should this be set to FWP?
-                FWR.setPower(0.7);
+                FWL.setVelocity(farVel);
+                FWR.setVelocity(farVel);
+                RHS.setPosition(hoodPos); //RHS REVERSED
+                LHS.setPosition(1-hoodPos);
                 initialized = true;
             }
             return false;
@@ -272,25 +284,41 @@ public class AutoBlueFar2026 extends LinearOpMode {
 
     class IntaketoShoot2026 implements Action {
         private boolean initialized = false;
+        private long startTimeMs = 0;
+
+        private final long timeoutMs;
+        private static final double STOP_DIST_CM = 12.0;
+
+        public IntaketoShoot2026(long timeoutMs) {
+            this.timeoutMs = timeoutMs;
+        }
+
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
-            // powers on motor, if it is not on
             if (!initialized) {
-
-                if (DR.getDistance(DistanceUnit.CM) < 12) {
-                    loaded = true;
-                }
-                    SorterLeft.setPower(1); //sorter forward
-                    SorterRight.setPower(1);
-                    Intake.setPower(1); //intake forward
-                    if (!loaded) {
-                        Indexer.setPower(1);
-                    } else Indexer.setPower(0);
+                startTimeMs = System.currentTimeMillis();
+                SorterLeft.setPower(1);
+                SorterRight.setPower(1);
+                Intake.setPower(1);
+                Indexer.setPower(1);
                 initialized = true;
             }
-            return false;
+
+            long elapsed = System.currentTimeMillis() - startTimeMs;
+
+            packet.put("elapsed_ms", elapsed);
+            packet.put("timeout_ms", timeoutMs);
+            packet.put("distance_cm", DR.getDistance(DistanceUnit.CM));
+
+            if (DR.getDistance(DistanceUnit.CM) < STOP_DIST_CM || elapsed >= timeoutMs) {
+                Indexer.setPower(0);
+                return false;
+            }
+            return true;
         }
     }
+
+
 
     class IntaketoShoot2026Off implements Action {
         private boolean initialized = false;

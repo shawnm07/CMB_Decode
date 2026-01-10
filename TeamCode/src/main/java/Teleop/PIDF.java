@@ -135,7 +135,6 @@ public class PIDF extends OpMode {
 
         FWL.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         FWL.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-//        FWL.setDirection(DcMotorEx.Direction.REVERSE);
 
         FWR.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         FWR.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
