@@ -59,7 +59,7 @@ public class PIDF extends OpMode {
 
     boolean FlyWheelOn = true;
 
-    boolean fwOn = true;
+    boolean fwOn = false;
     boolean incupDeb = false;
     boolean incdownDeb = false;
     boolean hoodIncUp = false;
@@ -72,11 +72,13 @@ public class PIDF extends OpMode {
     double aimthresh = 1;
     double maxPower = 1;
     double offset = 0.1;
-    double PowerMult = 0.3;
+    double PowerMult = 0.15;
     public double aimPower = 0;
     public double maxAimDelta = 0.1;
     public double desiredAimPower = 0;
-
+    public boolean threshOffsetToggle = false;
+    public int var = 0;
+    public double varVal = 0;
 
 
     @Override
@@ -102,6 +104,7 @@ public class PIDF extends OpMode {
         //ll
         ll = hardwareMap.get(Limelight3A.class, "limelight");
         ll.pipelineSwitch(0);
+        ll.start();
 
         FL.setDirection(DcMotor.Direction.REVERSE);
         BL.setDirection(DcMotor.Direction.REVERSE);
@@ -160,31 +163,53 @@ public class PIDF extends OpMode {
 
     @Override
     public void loop() {
-        if (gamepad1.yWasPressed()) {
-            targVel = (targVel == hv) ? lv : hv;
+        if (gamepad1.xWasPressed()){
+            fwOn = !fwOn;
+        }
+        if (gamepad1.yWasPressed()){
+            var = (var +1)%2;
+        }
+        if (gamepad1.rightBumperWasPressed()) {
+            targVel += steps[index];
+        }
+        if (gamepad1.leftBumperWasPressed()) {
+            targVel -= steps[index];
+        }
+        if (gamepad1.aWasPressed()) {
+            threshOffsetToggle = !threshOffsetToggle;
         }
         if (gamepad1.bWasPressed()){
             index = (index + 1) % steps.length;
         }
         if (gamepad1.dpadLeftWasPressed()) {
-            f -= steps[index];
+            switch (var) {
+                case 0: PowerMult -= steps[index]; break;
+                case 1: offset -= steps[index]; break;
+                case 2: aimthresh -= steps[index]; break;
+            }
         }
         if (gamepad1.dpadRightWasPressed()) {
-            f += steps[index];
+            switch (var) {
+                case 0: PowerMult += steps[index]; break;
+                case 1: offset += steps[index]; break;
+                case 2: aimthresh += steps[index]; break;
+            }
         }
         if (gamepad1.dpadUpWasPressed()) {
-            p += steps[index];
+            hoodPos += 0.05;
+            if (hoodPos > .8) hoodPos = .8;
         }
         if (gamepad1.dpadDownWasPressed()) {
-            p -= steps[index];
+            hoodPos -= 0.05;
+            if (hoodPos < 0) hoodPos = 0;
         }
 
         PIDFCoefficients pidfCof = new PIDFCoefficients(p, 0, 0, f);
         fwr.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER, pidfCof);
         fwl.setPIDFCoefficients(DcMotorEx.RunMode.RUN_USING_ENCODER, pidfCof);
 
-        fwl.setVelocity(targVel);
-        fwr.setVelocity(targVel);
+        fwl.setVelocity(fwOn ? targVel : 0);
+        fwr.setVelocity(fwOn ? targVel : 0);
 
         double curVelL = fwl.getVelocity();
         double curVelR = fwr.getVelocity();
@@ -201,7 +226,7 @@ public class PIDF extends OpMode {
         }
 
         //ALL SHOOT
-        if (gamepad2.right_trigger > 0) {
+        if (gamepad1.right_trigger > 0) {
             //loaded = false;
             Intake.setPower(1);
             SorterLeft.setPower(1);
@@ -218,12 +243,17 @@ public class PIDF extends OpMode {
         LHS.setPosition(1-hoodPos);
 
         telemetry.addData("targVel", targVel);
+        telemetry.addData("Hood Pos", hoodPos);
         telemetry.addData("fwr Current", "%.2f", fwr.getVelocity());
         telemetry.addData("fwl Current", "%.2f", fwl.getVelocity());
         telemetry.addData("error", "%.2f", error);
 
         telemetry.addData("\np","%.4f", p);
         telemetry.addData("f","%.4f", f);
+        telemetry.addData("PowerMult", PowerMult);
+        telemetry.addData("offset", offset);
+        telemetry.addData("aimthresh", aimthresh);
+        telemetry.addData("variable", var);
         telemetry.addData("Step Size", steps[index]);
 
 
@@ -243,18 +273,19 @@ public class PIDF extends OpMode {
 
                 aimPower += Range.clip(desiredAimPower - aimPower, -maxAimDelta, maxAimDelta);
 
-                FL.setPower(-aimPower);
-                BL.setPower(-aimPower);
-                FR.setPower(aimPower);
-                BR.setPower(aimPower);
+                FL.setPower(aimPower);
+                BL.setPower(aimPower);
+                FR.setPower(-aimPower);
+                BR.setPower(-aimPower);
 
 
             } else Stop();
             } else Stop();
 
-        telemetry.addData("\nLL valid", llr != null && llr.isValid());
+        telemetry.addData("LL valid", llr != null && llr.isValid());
         telemetry.addData("tx", llr != null ? llr.getTx() : 0);
         telemetry.addData("aimPower", aimPower);
+        telemetry.addLine("\n");
     }
 
     public void Stop() {
