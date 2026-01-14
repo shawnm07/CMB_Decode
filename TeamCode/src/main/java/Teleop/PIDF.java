@@ -21,9 +21,9 @@ public class PIDF extends OpMode {
     public DcMotorEx fwl;
     private Limelight3A ll;
 
-    public double hv = 1560;
-    public double lv = 800;
-    public double targVel = hv;
+    public double farVel = 1540;
+    public double closeVel = 1230;
+    public double targVel = farVel;
     public double p = 100;
     public double i = 0;
     public double d = 0;
@@ -82,7 +82,9 @@ public class PIDF extends OpMode {
     double txOffset = 0;
     double lastAimTime = 0;
 
-
+    boolean close = false;
+    double tx;
+    double ta;
 
     @Override
     public void init() {
@@ -166,6 +168,20 @@ public class PIDF extends OpMode {
 
     @Override
     public void loop() {
+        LLResult llr = ll.getLatestResult();
+        if (llr != null && llr.isValid()) {
+            tx = llr.getTx();
+            ta = llr.getTa();
+            close = ta > 0.8;
+        }
+        
+        if (close) {
+            targVel = closeVel- (ta/0.95);
+            hoodPos = 0.22;
+        } else {
+            targVel = farVel;
+        }
+        
         if (gamepad1.xWasPressed()){
             fwOn = !fwOn;
         }
