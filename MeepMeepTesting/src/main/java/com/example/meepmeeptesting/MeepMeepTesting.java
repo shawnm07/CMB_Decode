@@ -17,6 +17,19 @@ public class MeepMeepTesting {
                 .setDimensions(14, 17.25)
                  .build();
 
+        myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(62, 16, Math.toRadians(180)))
+                .turnTo(Math.toRadians(161))
+                .splineToLinearHeading(new Pose2d(32, 55, Math.toRadians(90)), Math.toRadians(90))
+                .strafeToConstantHeading(new Vector2d(32, 55))
+                .strafeToLinearHeading(new Vector2d(62, 16), Math.toRadians(160))
+                .turnTo(Math.toRadians(161))
+                .splineToLinearHeading(new Pose2d(7,55, Math.toRadians(90)), Math.toRadians(90))
+                .strafeToLinearHeading(new Vector2d(62, 16), Math.toRadians(160))
+                .turnTo(Math.toRadians(161))
+                .splineToLinearHeading(new Pose2d(-15,55, Math.toRadians(90)), Math.toRadians(90))
+                .strafeToLinearHeading(new Vector2d(62, 16), Math.toRadians(160))
+                .build());
+
         //Red Side
 //        myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(62, 16, Math.toRadians(180)))
 //                .turnTo(Math.toRadians(160))
@@ -36,9 +49,9 @@ public class MeepMeepTesting {
 //                .turnTo(Math.toRadians(-90))
 
         //Red Side Close MOVE OUT
-        myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(-52, 50, Math.toRadians(-55)))
-                .strafeToConstantHeading(new Vector2d(-32, 52))
-                .turnTo(Math.toRadians(90))
+//        myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(-52, 50, Math.toRadians(-55)))
+//                .strafeToConstantHeading(new Vector2d(-32, 52))
+//                .turnTo(Math.toRadians(90))
 
 
 
@@ -51,7 +64,7 @@ public class MeepMeepTesting {
 //                                .splineToConstantHeading(new Vector2d(27,45), Math.toRadians(-90))
 //                .strafeToConstantHeading(new Vector2d(27, 45))
 //                .splineToLinearHeading(new Pose2d(27, 45, Math.toRadians(0)), Math.toRadians(-90))
-                .build());
+//                .build());
 
         //RedFar12ArtRun (16.39s)
 //        myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(62, 16, Math.toRadians(180)))
