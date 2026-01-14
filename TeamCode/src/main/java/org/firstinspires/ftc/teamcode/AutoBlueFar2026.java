@@ -51,7 +51,7 @@ public class AutoBlueFar2026 extends LinearOpMode {
 
     double throttle;
     double fwpInc = 0.6;
-    double hoodPos = 0.4;
+    double hoodPos = 0.36; //used to be 0.4
     double fwp = 0;
     boolean FlyWheelOn = true;
     boolean fwOn = true;
@@ -64,7 +64,7 @@ public class AutoBlueFar2026 extends LinearOpMode {
     public double i = 0;
     public double d = 0;
     public double f = 13.5;
-    public double farVel = 1540;
+    public double farVel = 1480; //used to be 1540
 
     boolean loaded = true; //used to be false
 
@@ -147,10 +147,10 @@ public class AutoBlueFar2026 extends LinearOpMode {
 
         TrajectoryActionBuilder MovetoShoot = drive.actionBuilder(initialPose)
                 .strafeToConstantHeading(new Vector2d(58, -16))
-                .turnTo(Math.toRadians(202));
+                .turnTo(Math.toRadians(201)); //used to be 202
 
         TrajectoryActionBuilder PickUpPos1 = MovetoShoot.endTrajectory().fresh()
-                .splineToLinearHeading(new Pose2d(29.5, -38, Math.toRadians(270)), Math.toRadians(270))
+                .splineToLinearHeading(new Pose2d(29, -38, Math.toRadians(270)), Math.toRadians(270)) //x used to be 29.5
                 .lineToY(-55, new TranslationalVelConstraint(85.0));
         //                .strafeToLinearHeading(new Vector2d(42, -22), Math.toRadians(90)) // X for both used to be 32
 //                .strafeToConstantHeading(new Vector2d(42, -65)); // Y used to be -55
@@ -161,7 +161,7 @@ public class AutoBlueFar2026 extends LinearOpMode {
 
         TrajectoryActionBuilder PickUpPos2 = ShootPos1.endTrajectory().fresh()
                 .turnTo(Math.toRadians(201))
-                .splineToLinearHeading(new Pose2d(3,-38, Math.toRadians(270)), Math.toRadians(270))
+                .splineToLinearHeading(new Pose2d(5,-38, Math.toRadians(270)), Math.toRadians(270)) //x used to be 4
                 .lineToY(-55, new TranslationalVelConstraint(85.0));
 
         TrajectoryActionBuilder ShootPos2 = PickUpPos2.endTrajectory().fresh()
@@ -172,14 +172,15 @@ public class AutoBlueFar2026 extends LinearOpMode {
                 .splineToLinearHeading(new Pose2d(-21,-59, Math.toRadians(270)), Math.toRadians(270));
 
         TrajectoryActionBuilder ShootPos3 = PickUpPos3.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(192), new TranslationalVelConstraint(75.0)); //used to be 202
+//                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(192), new TranslationalVelConstraint(75.0)); //used to be 202
 
 //                .turnTo(Math.toRadians(269))
 //                .splineToLinearHeading(new Pose2d(58,-16, Math.toRadians(202)), Math.toRadians(202), new TranslationalVelConstraint(75.0));;
 
-//                .strafeToConstantHeading(new Vector2d(53, -16), new TranslationalVelConstraint(75.0))
-//                .turnTo(Math.toRadians(202)
-//                );
+                .strafeToConstantHeading(new Vector2d(53, -18), new TranslationalVelConstraint(75.0)) //y used to be -16
+                .turnTo(Math.toRadians(201) //used to be 202
+                );
+
         TrajectoryActionBuilder End = ShootPos3.endTrajectory().fresh()
                 .strafeToLinearHeading(new Vector2d(40, -16), Math.toRadians(202), new TranslationalVelConstraint(100.0));;
 

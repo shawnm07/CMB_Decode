@@ -22,11 +22,15 @@ public class MeepMeepTesting {
                 .splineToLinearHeading(new Pose2d(32, 55, Math.toRadians(90)), Math.toRadians(90))
                 .strafeToConstantHeading(new Vector2d(32, 55))
                 .strafeToLinearHeading(new Vector2d(62, 16), Math.toRadians(160))
+
                 .turnTo(Math.toRadians(161))
                 .splineToLinearHeading(new Pose2d(7,55, Math.toRadians(90)), Math.toRadians(90))
+
                 .strafeToLinearHeading(new Vector2d(62, 16), Math.toRadians(160))
+
                 .turnTo(Math.toRadians(161))
                 .splineToLinearHeading(new Pose2d(-15,55, Math.toRadians(90)), Math.toRadians(90))
+
                 .strafeToLinearHeading(new Vector2d(62, 16), Math.toRadians(160))
                 .build());
 
