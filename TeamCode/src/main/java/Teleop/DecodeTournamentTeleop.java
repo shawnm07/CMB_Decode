@@ -65,6 +65,10 @@ public class DecodeTournamentTeleop extends LinearOpMode {
 
     boolean loaded = false;
 
+    //------------SHOOTING---------
+    public double farVel = 1540;
+    public double closeVel = 1230;
+
     //------------AIM----------
     private Limelight3A ll;
     double aimthresh = 1;
@@ -168,6 +172,20 @@ public class DecodeTournamentTeleop extends LinearOpMode {
 
             telemetry.addData("Status", "Running");
 
+            LLResult llr = ll.getLatestResult();
+            if (llr != null && llr.isValid()) {
+                tx = llr.getTx();
+                ta = llr.getTa();
+                close = ta > 0.8;
+            }
+
+            if (close) {
+                targVel = -99.17*ta + 1324;
+                hoodPos = -0.033*ta + 0.25;
+            } else {
+                targVel = farVel;
+            }
+
             throttle = 0.35;
 
             if (gamepad1.left_bumper) {
@@ -217,9 +235,7 @@ public class DecodeTournamentTeleop extends LinearOpMode {
                 fwp = fwpInc; //0.8
             }
 
-            if (gamepad1.a || gamepad2.a || gamepad2.right_trigger >  0){
-
-            }
+            if (gamepad1.a || gamepad2.a || gamepad2.right_trigger >  0) Aim();
 
 //            idk what this was but I dont think it should be there -Shawn
 //            if (gamepad1.dpad_up) {
