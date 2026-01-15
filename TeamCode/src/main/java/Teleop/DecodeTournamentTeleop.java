@@ -1,5 +1,7 @@
 package Teleop;
 
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.rev.Rev2mDistanceSensor;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -11,6 +13,7 @@ import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.Range;
 
 
 import org.firstinspires.ftc.robotcontroller.external.samples.SensorREV2mDistance;
@@ -61,6 +64,25 @@ public class DecodeTournamentTeleop extends LinearOpMode {
     public double f = 13.5;
 
     boolean loaded = false;
+
+    //------------AIM----------
+    private Limelight3A ll;
+    double aimthresh = 1;
+    double maxPower = 1;
+    double offset = 0.14;
+    double PowerMult = 0.04;
+    public double aimPower = 0;
+    public double maxAimDelta = 0.05;
+    public double desiredAimPower = 0;
+    public boolean threshOffsetToggle = false;
+    public int var = 0;
+    public double varVal = 0;
+    double txOffset = 0;
+    double lastAimTime = 0;
+
+    boolean close = false;
+    double tx;
+    double ta;
 
     long lastPressTime = 0;
     long debounceDelay = 200; // milliseconds, adjust as needed
@@ -187,7 +209,7 @@ public class DecodeTournamentTeleop extends LinearOpMode {
                 fwp = 1;//far zone best
                 fwOn = true;
             }
-            if (gamepad2.b || gamepad1.a) {
+            if (gamepad2.b) {  //used to be if (gamepad2.b || gamepad1.a) {
                 fwp = 0; //far zone best
                 fwOn = false;
             }
@@ -195,11 +217,16 @@ public class DecodeTournamentTeleop extends LinearOpMode {
                 fwp = fwpInc; //0.8
             }
 
-            if (gamepad1.dpad_up) {
-                RHS.setPosition(90);
-            } else {
-                RHS.setPosition(90);
+            if (gamepad1.a || gamepad2.a || gamepad2.right_trigger >  0){
+
             }
+
+//            idk what this was but I dont think it should be there -Shawn
+//            if (gamepad1.dpad_up) {
+//                RHS.setPosition(90);
+//            } else {
+//                RHS.setPosition(90);
+//            }
 
             //FW Adjust
             if (gamepad2.dpad_up) {
@@ -358,5 +385,50 @@ public class DecodeTournamentTeleop extends LinearOpMode {
             telemetry.addData("\nFWL", FWL.getVelocity());
             telemetry.update();
         }
+    }
+
+    //AIM FUNCTIONS
+
+    public void Aim() {
+        LLResult llr = ll.getLatestResult();
+        double now = getRuntime();
+        double dt = now - lastAimTime;
+        lastAimTime = now;
+        double maxDelta = maxAimDelta * dt;
+
+        if(llr!=null&&llr.isValid()) {
+            double tx = llr.getTx() + txOffset;
+            if (Math.abs(tx) > aimthresh) {
+
+                double txSign = Math.signum(tx);
+                desiredAimPower = maxPower * (tx*PowerMult)-(txSign*offset);
+                desiredAimPower = Range.clip(desiredAimPower, -maxPower, maxPower);
+
+                aimPower += Range.clip(desiredAimPower - aimPower, -maxDelta, maxDelta);
+                setTurn(desiredAimPower);
+
+            } else Stop(true);
+
+
+
+        } else Stop(false);
+
+        telemetry.addData("LL valid", llr != null && llr.isValid());
+        telemetry.addData("tx", llr != null ? llr.getTx()+txOffset : 0);
+        telemetry.addData("ta", llr != null ? llr.getTa() : 0);
+        telemetry.addData("aimPower", aimPower);
+        telemetry.addLine("\n");
+    }
+
+    public void Stop(boolean end) {
+        if (end) aimPower = 0;
+        FL.setPower(0); BL.setPower(0);
+        FR.setPower(0); BR.setPower(0);
+    }
+    private void setTurn(double pwr) {
+        FL.setPower(pwr);
+        BL.setPower(pwr);
+        FR.setPower(-pwr);
+        BR.setPower(-pwr);
     }
 }
