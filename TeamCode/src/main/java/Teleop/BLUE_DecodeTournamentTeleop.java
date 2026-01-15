@@ -83,7 +83,7 @@ public class BLUE_DecodeTournamentTeleop extends LinearOpMode {
     public boolean threshOffsetToggle = false;
     public int var = 0;
     public double varVal = 0;
-    double txOffset = -1;
+    double txOffset = -2.5;
     double lastAimTime = 0;
 
     boolean close = false;
@@ -190,7 +190,7 @@ public class BLUE_DecodeTournamentTeleop extends LinearOpMode {
                     targVel = -99.17*ta + 1324;
                     hoodPos = -0.033*ta + 0.25;
                 } else {
-                    targVel = -877.192982456*ta + 1814.21052632;
+                    targVel = -877.192982456*ta + 1834.21052632;
                     hoodPos = farHood;
                 }
             } catch (Exception e) {
