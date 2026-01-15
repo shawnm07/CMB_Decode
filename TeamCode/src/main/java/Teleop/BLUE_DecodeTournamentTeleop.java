@@ -190,7 +190,7 @@ public class BLUE_DecodeTournamentTeleop extends LinearOpMode {
                     targVel = -99.17*ta + 1324;
                     hoodPos = -0.033*ta + 0.25;
                 } else {
-                    targVel = -877.192982456*ta + 1814.21052632;
+                    targVel = -877.192982456*ta + 1834.21052632;
                     hoodPos = farHood;
                 }
             } catch (Exception e) {
