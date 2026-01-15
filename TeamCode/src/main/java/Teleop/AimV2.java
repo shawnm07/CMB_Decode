@@ -21,7 +21,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 @TeleOp
-public class DecodeTournamentTeleop extends LinearOpMode {
+public class AimV2 extends LinearOpMode {
 
     private IMU imu;
     private DcMotor FR;
@@ -42,7 +42,8 @@ public class DecodeTournamentTeleop extends LinearOpMode {
     private DcMotor Indexer;
     double throttle;
     double fwpInc = 0.6;
-    double hoodPos = 0.4;
+    double farHood =0.36;
+    double hoodPos = farHood;
     double fwp = 0;
 
     boolean ButtonNumber;
@@ -55,9 +56,8 @@ public class DecodeTournamentTeleop extends LinearOpMode {
     boolean hoodIncUp = false;
     boolean hoodIncDown = false;
     boolean indexerDeb = false;
-    public double hv = 1560;
+    public double hv = 1500;
     public double lv = 800;
-    public double targVel = hv;
     public double p = 100;
     public double i = 0;
     public double d = 0;
@@ -66,15 +66,17 @@ public class DecodeTournamentTeleop extends LinearOpMode {
     boolean loaded = false;
 
     //------------SHOOTING---------
-    public double farVel = 1540;
+    public double farVel = 1480;
     public double closeVel = 1230;
+    public double targVel = farVel;
 
     //------------AIM----------
     private Limelight3A ll;
     double aimthresh = 1;
     double maxPower = 1;
-    double offset = 0.14;
-    double PowerMult = 0.04;
+    double offset = .08;
+    double PowerMult = .1;
+    double root = 1.6;
     public double aimPower = 0;
     public double maxAimDelta = 0.05;
     public double desiredAimPower = 0;
@@ -136,6 +138,10 @@ public class DecodeTournamentTeleop extends LinearOpMode {
         BL.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         BR.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
+        ll = hardwareMap.get(Limelight3A.class, "limelight");
+        ll.pipelineSwitch(0);
+        ll.start();
+
         IMU.Parameters parameters = new IMU.Parameters(new RevHubOrientationOnRobot(
                 RevHubOrientationOnRobot.LogoFacingDirection.RIGHT,
                 RevHubOrientationOnRobot.UsbFacingDirection.UP));
@@ -172,19 +178,27 @@ public class DecodeTournamentTeleop extends LinearOpMode {
 
             telemetry.addData("Status", "Running");
 
-            LLResult llr = ll.getLatestResult();
-            if (llr != null && llr.isValid()) {
-                tx = llr.getTx();
-                ta = llr.getTa();
-                close = ta > 0.8;
+            try {
+                LLResult llr = ll.getLatestResult();
+                if (llr != null && llr.isValid()) {
+                    tx = llr.getTx();
+                    ta = llr.getTa();
+                    close = ta > 0.5;
+                }
+
+                if (close) {
+                    targVel = -99.17*ta + 1324;
+                    hoodPos = -0.033*ta + 0.25;
+                } else {
+                    targVel = farVel;
+                    hoodPos = farHood;
+                }
+            } catch (Exception e) {
+                telemetry.addData("Error", e.getMessage());
+                telemetry.update();
             }
 
-            if (close) {
-                targVel = -99.17*ta + 1324;
-                hoodPos = -0.033*ta + 0.25;
-            } else {
-                targVel = farVel;
-            }
+
 
             throttle = 0.35;
 
@@ -237,13 +251,6 @@ public class DecodeTournamentTeleop extends LinearOpMode {
 
             if (gamepad1.a || gamepad2.a || gamepad2.right_trigger >  0) Aim();
 
-//            idk what this was but I dont think it should be there -Shawn
-//            if (gamepad1.dpad_up) {
-//                RHS.setPosition(90);
-//            } else {
-//                RHS.setPosition(90);
-//            }
-
             //FW Adjust
             if (gamepad2.dpad_up) {
                 if (!incupDeb) {
@@ -276,27 +283,6 @@ public class DecodeTournamentTeleop extends LinearOpMode {
                 }
             } else hoodIncDown = false;
 
-//                //FLYWHEEL
-//                if (gamepad2.x) {
-//                    FlyWheel.setPower(1); //far zone best
-//                }
-//                else if (gamepad2.a) {
-//                    FlyWheel.setPower(0.9); //close zone corner best used to be
-//                }
-//                else if (gamepad2.b) {
-//                        FlyWheel.setPower(0.45); //close zone closer doesn't work
-//                } else {
-//                    FlyWheel.setPower(0);
-//                }
-
-//            //INTAKE
-//            if (gamepad2.dpad_up) {
-//                Intake.setPower(1); //intake in //used to be .9
-//            } else if (gamepad2.dpad_down) {
-//                Intake.setPower(-1); //intake out
-//            } else {
-//                Intake.setPower(0);
-//            }
 
             //SORTER
             if (gamepad2.start) {
@@ -310,31 +296,9 @@ public class DecodeTournamentTeleop extends LinearOpMode {
                 SorterRight.setPower(0);
             }
 
-            //INDEXER
-//            if (gamepad2.right_trigger > 0) {
-//                Indexer.setPower(1); //indexer on
-//            } else if (gamepad2.dpad_left) {
-//                Indexer.setPower(1); //indexer on
-//                sleep(250);
-//                Indexer.setPower(0);
-//            } else if (gamepad2.dpad_right) {
-//                Indexer.setPower(-1); //indexer on
-//                sleep(250);
-//                Indexer.setPower(0);
-//            } else {
-//                Indexer.setPower(0); //indexer off
-//            }
-
             if (DR.getDistance(DistanceUnit.CM) < 12) {
                 loaded = true;
             }
-
-//            //INTAKE SORT
-//            if (gamepad2.back) {
-//                Intake.setPower(1); //intake forward
-//                SorterLeft.setPower(-1); //sorter reverse
-//                SorterRight.setPower(-1);
-//            }
 
             //INTAKE SHOOT
             if (gamepad2.left_bumper) {
@@ -365,15 +329,6 @@ public class DecodeTournamentTeleop extends LinearOpMode {
                 SorterRight.setPower(-1);
             }
 
-//                if (gamepad2.b && gamepad2.bWasPressed() && ButtonNumber) {
-//                    FlyWheel.setPower(1);
-//                    ButtonNumber = false;
-//                }
-//
-//                if (gamepad2.b && gamepad2.bWasPressed() && !ButtonNumber) {
-//                    FlyWheel.setPower(0);
-//                    ButtonNumber = false;
-//                }
 
             FWL.setVelocity(fwOn ? targVel : 0);
             FWR.setVelocity(fwOn ? targVel : 0);
@@ -414,10 +369,13 @@ public class DecodeTournamentTeleop extends LinearOpMode {
 
         if(llr!=null&&llr.isValid()) {
             double tx = llr.getTx() + txOffset;
+            double shapedTx = Math.signum(tx) * Math.pow(Math.abs(tx), 1.0 / root);
+
+
             if (Math.abs(tx) > aimthresh) {
 
                 double txSign = Math.signum(tx);
-                desiredAimPower = maxPower * (tx*PowerMult)-(txSign*offset);
+                desiredAimPower = (PowerMult * shapedTx)-(txSign*offset);
                 desiredAimPower = Range.clip(desiredAimPower, -maxPower, maxPower);
 
                 aimPower += Range.clip(desiredAimPower - aimPower, -maxDelta, maxDelta);

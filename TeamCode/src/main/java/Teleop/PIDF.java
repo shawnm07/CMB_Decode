@@ -175,12 +175,12 @@ public class PIDF extends OpMode {
             close = ta > 0.8;
         }
         
-        if (close) {
-            targVel = closeVel- (ta/0.95);
-            hoodPos = 0.22;
-        } else {
-            targVel = farVel;
-        }
+//        if (close) {
+//            targVel = closeVel- (ta/0.95);
+//            hoodPos = 0.22;
+//        } else {
+//            targVel = farVel;
+//        }
         
         if (gamepad1.xWasPressed()){
             fwOn = !fwOn;
