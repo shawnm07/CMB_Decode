@@ -27,7 +27,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 @Config
-@Autonomous(name = "AutoBlueFar2026", group = "Autonomous")
+@Autonomous(name = "AutoBlueFar9_2026", group = "Autonomous")
 public class AutoBlueFar9_2026 extends LinearOpMode {
 
     private IMU imu;
@@ -197,6 +197,7 @@ public class AutoBlueFar9_2026 extends LinearOpMode {
                 shootAll2026(),
                 new SleepAction(1.0),
                 shootAll2026Off(),
+                        new SleepAction(4.5), //wait for noodlebots
 
                 new ParallelAction(
                         intaketoShoot2026(10000),
