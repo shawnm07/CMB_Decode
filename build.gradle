@@ -1,6 +1,5 @@
 /**
- * Top-level build file for ftc_app project.
- *
+ * Top-level build file for ftc_app project. *
  * It is extraordinarily rare that you will ever need to edit this file.
  */
 
@@ -11,19 +10,8 @@ buildscript {
     }
     dependencies {
         // Note for FTC Teams: Do not modify this yourself.
-        classpath 'com.android.tools.build:gradle:8.7.0'
+        classpath 'com.android.tools.build:gradle:8.7.2'
     }
 }
 
-// This is now required because aapt2 has to be downloaded from the
-// google() repository beginning with version 3.2 of the Android Gradle Plugin
-allprojects {
-    repositories {
-        mavenCentral()
-        google()
-    }
-}
-
-repositories {
-    mavenCentral()
-}
+// The "allprojects" block has been removed from here.

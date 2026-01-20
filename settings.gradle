@@ -1,2 +1,15 @@
 include ':FtcRobotController'
 include ':TeamCode'
+include ':MeepMeepTesting'
+
+// The following was added by the FTC SDK version upgrade tool.
+// It is recommended to keep it to preserve interoperability// with the FTC SDK version upgrade tool.
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+        // This is the repository that hosts the AcmeRobotics Dashboard library
+        maven { url 'https://maven.brott.dev/' }
+    }
+}

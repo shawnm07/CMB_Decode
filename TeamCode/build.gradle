@@ -23,6 +23,17 @@ android {
     }
 }
 
+// C:/Users/shawn/CMD_SDK/FtcRobotController/TeamCode/build.gradle
+// The "groovy" line that was here has been removed.
+
+// In C:/Users/shawn/CMD_SDK/FtcRobotController/TeamCode/build.gradle
+
 dependencies {
     implementation project(':FtcRobotController')
+    implementation 'com.acmerobotics.dashboard:dashboard:0.4.14' // You already have this
+
+    // Add these lines for Road Runner
+    implementation "com.acmerobotics.roadrunner:ftc:0.1.25"
+    implementation "com.acmerobotics.roadrunner:actions:1.0.1"
 }
+
