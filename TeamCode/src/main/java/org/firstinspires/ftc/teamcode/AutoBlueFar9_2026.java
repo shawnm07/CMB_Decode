@@ -197,7 +197,7 @@ public class AutoBlueFar9_2026 extends LinearOpMode {
                 shootAll2026(),
                 new SleepAction(1.0),
                 shootAll2026Off(),
-                        new SleepAction(4.5), //wait for noodlebots
+                        new SleepAction(1.0), //wait for noodlebots
 
                 new ParallelAction(
                         intaketoShoot2026(10000),

@@ -203,7 +203,7 @@ public class AutoRedFar9_2026 extends LinearOpMode {
                         shootAll2026(),
                         new SleepAction(1.0),
                         shootAll2026Off(),
-                        new SleepAction(4.5), //wait for noodlebots
+                        new SleepAction(1.0), //wait 4.5 for noodlebots
 
                         new ParallelAction(
                                 intaketoShoot2026(2000),
@@ -237,32 +237,6 @@ public class AutoRedFar9_2026 extends LinearOpMode {
 //                        shootAll2026(),
                         new SleepAction(1.0),
                         End.build()
-
-
-//
-//
-//
-//
-//
-//
-//
-
-//                            indexer(),
-//                            intaketoShoot(),
-//                            indexer(),
-//                            wait2k(), //add wait here?
-//                            indexer(),
-//                            intaketoShoot(),
-//                            indexer(),
-//                            wait2k(),
-//                            indexer(),
-//                            intaketoShoot(),
-//                            new ParallelAction(
-//                            flyWheelOff(),
-//                            PickUpPos.build(),
-//                                intakeThreetoShoot(),
-//                                indexer()
-//                            )
                 )
         );
         return;

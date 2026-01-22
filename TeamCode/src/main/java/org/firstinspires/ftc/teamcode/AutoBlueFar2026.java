@@ -231,34 +231,8 @@ public class AutoBlueFar2026 extends LinearOpMode {
                 shootAll2026(),
                 new SleepAction(1.0),
                 End.build()
-
-//
-//
-//
-//
-//
-//
-//
-
-//                            indexer(),
-//                            intaketoShoot(),
-//                            indexer(),
-//                            wait2k(), //add wait here?
-//                            indexer(),
-//                            intaketoShoot(),
-//                            indexer(),
-//                            wait2k(),
-//                            indexer(),
-//                            intaketoShoot(),
-//                            new ParallelAction(
-//                            flyWheelOff(),
-//                            PickUpPos.build(),
-//                                intakeThreetoShoot(),
-//                                indexer()
-//                            )
                     )
             );
-            return;
         }
 
     public Action flyWheelFar() {
