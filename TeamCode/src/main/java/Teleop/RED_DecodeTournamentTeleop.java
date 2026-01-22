@@ -339,7 +339,7 @@ public class RED_DecodeTournamentTeleop extends LinearOpMode {
 //                Indexer.setPower(0); //indexer off
 //            }
 
-            if (DR.getDistance(DistanceUnit.CM) < 12) {
+            if (DR.getDistance(DistanceUnit.CM) < 8) {
                 loaded = true;
             }
 

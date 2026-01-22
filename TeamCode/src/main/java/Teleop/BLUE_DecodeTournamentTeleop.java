@@ -339,7 +339,7 @@ public class BLUE_DecodeTournamentTeleop extends LinearOpMode {
 //                Indexer.setPower(0); //indexer off
 //            }
 
-            if (DR.getDistance(DistanceUnit.CM) < 12) {
+            if (DR.getDistance(DistanceUnit.CM) < 8) { //used to be < 12 --9 is pretty good
                 loaded = true;
             }
 
