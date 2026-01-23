@@ -72,14 +72,14 @@ public final class MecanumDrive {
                 RevHubOrientationOnRobot.UsbFacingDirection.UP;
 
         // drive model parameters
-        public double inPerTick = 0.00197363227;
-        public double lateralInPerTick = 0.0015389419339812101;
-        public double trackWidthTicks = 6443.184949575608;
+        public double inPerTick = 0.00195867202037;
+        public double lateralInPerTick = 0.001225721166681196;
+        public double trackWidthTicks = 6602.314199099836;
 
         // feedforward parameters (in tick units)
-        public double kS = 1.130718873542766;
-        public double kV = 0.0004842330164088573;
-        public double kA = 0.0001;
+        public double kS = 2.0645561927351745;
+        public double kV = 0.0001828894145360271;
+        public double kA = 0;
 
         // path profile parameters (in inches)
         public double maxWheelVel = 50;
@@ -91,13 +91,39 @@ public final class MecanumDrive {
         public double maxAngAccel = Math.PI;
 
         // path controller gains
-        public double axialGain = 5;
-        public double lateralGain = 2;
-        public double headingGain = 2; // shared with turn
+        public double axialGain = 0;
+        public double lateralGain = 0;
+        public double headingGain = 0 ; // shared with turn
 
         public double axialVelGain = 0.0;
         public double lateralVelGain = 0.0;
         public double headingVelGain = 0.0; // shared with turn
+//        public double inPerTick = 0.00197363227;
+//        public double lateralInPerTick = 0.0015389419339812101;
+//        public double trackWidthTicks = 6443.184949575608;
+//
+//        // feedforward parameters (in tick units)
+//        public double kS = 1.130718873542766;
+//        public double kV = 0.0004842330164088573;
+//        public double kA = 0.0001;
+//
+//        // path profile parameters (in inches)
+//        public double maxWheelVel = 50;
+//        public double minProfileAccel = -30;
+//        public double maxProfileAccel = 50;
+//
+//        // turn profile parameters (in radians)
+//        public double maxAngVel = Math.PI; // shared with path
+//        public double maxAngAccel = Math.PI;
+//
+//        // path controller gains
+//        public double axialGain = 5;
+//        public double lateralGain = 2;
+//        public double headingGain = 2; // shared with turn
+//
+//        public double axialVelGain = 0.0;
+//        public double lateralVelGain = 0.0;
+//        public double headingVelGain = 0.0; // shared with turn
     }
 
 //        // drive model parameters
