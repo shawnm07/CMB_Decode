@@ -48,16 +48,11 @@ public class BLUE_DecodeTournamentTeleop extends LinearOpMode {
 
     boolean ButtonNumber;
 
-    boolean FlyWheelOn = true;
-
     boolean fwOn = true;
     boolean incupDeb = false;
     boolean incdownDeb = false;
     boolean hoodIncUp = false;
     boolean hoodIncDown = false;
-    boolean indexerDeb = false;
-    public double hv = 1500;
-    public double lv = 800;
     public double p = 100;
     public double i = 0;
     public double d = 0;
@@ -80,18 +75,12 @@ public class BLUE_DecodeTournamentTeleop extends LinearOpMode {
     public double aimPower = 0;
     public double maxAimDelta = 0.05;
     public double desiredAimPower = 0;
-    public boolean threshOffsetToggle = false;
-    public int var = 0;
-    public double varVal = 0;
     double txOffset = -2.5;
     double lastAimTime = 0;
 
     boolean close = false;
     double tx;
     double ta;
-
-    long lastPressTime = 0;
-    long debounceDelay = 200; // milliseconds, adjust as needed
 
     public double getDistanceLeft() {
         return DL.getDistance(DistanceUnit.CM);
