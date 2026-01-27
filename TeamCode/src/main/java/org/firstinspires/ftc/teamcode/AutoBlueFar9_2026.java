@@ -258,7 +258,9 @@ public class AutoBlueFar9_2026 extends LinearOpMode {
 //                            )
                     )
             );
-            return;
+        PoseStorage.currentPose = drive.localizer.getPose();
+
+        return;
         }
 
     public Action flyWheelFar() {

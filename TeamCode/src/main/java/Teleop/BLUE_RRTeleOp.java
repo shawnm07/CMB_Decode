@@ -211,7 +211,7 @@ public class BLUE_RRTeleOp extends LinearOpMode {
 
                 double xIn = p.getPosition().x * 39.3701;
                 double yIn = p.getPosition().y * 39.3701;
-                double hRad = Math.toRadians(p.getOrientation().getYaw());
+                double hRad = p.getOrientation().getYaw(AngleUnit.RADIANS);
 
 
                 Pose2d visionPose = new Pose2d(xIn, yIn, hRad);
@@ -268,9 +268,10 @@ public class BLUE_RRTeleOp extends LinearOpMode {
 
             boolean aimMode = (gamepad1.a || gamepad2.a || gamepad2.right_trigger > 0);
 
-            if (aimMode) {
-                rx = computeGoalLockRx(odoPose);  // override rotation only
-            }
+            double rxManual = gamepad1.right_stick_x;
+            if (aimMode && Math.abs(rxManual) < 0.2) rx = computeGoalLockRx(odoPose);
+            else rx = rxManual;
+
 
 
             if (gamepad1.x) {

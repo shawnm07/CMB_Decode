@@ -239,6 +239,7 @@ public class AutoRedFar9_2026 extends LinearOpMode {
                         End.build()
                 )
         );
+        PoseStorage.currentPose = drive.localizer.getPose();
         return;
     }
 
