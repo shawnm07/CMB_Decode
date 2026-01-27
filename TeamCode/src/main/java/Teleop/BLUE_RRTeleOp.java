@@ -20,6 +20,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.teamcode.MecanumDrive;
+import org.firstinspires.ftc.teamcode.PoseStorage;
 
 
 @TeleOp
@@ -146,7 +147,8 @@ public class BLUE_RRTeleOp extends LinearOpMode {
 
 
         //--------LOCALIZATION--------
-        drive = new MecanumDrive(hardwareMap, new Pose2d(0, 0, 0));
+        drive = new MecanumDrive(hardwareMap, PoseStorage.currentPose);
+        drive.localizer.setPose(PoseStorage.currentPose);
 
         ll = hardwareMap.get(Limelight3A.class, "limelight");
         ll.pipelineSwitch(red ? 1 : 0);
