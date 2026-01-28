@@ -10,7 +10,7 @@ import com.noahbres.meepmeep.roadrunner.entity.RoadRunnerBotEntity;
 
 public class MeepMeepTesting {
     public static void main(String[] args) {
-        MeepMeep meepMeep = new MeepMeep(800);
+        MeepMeep meepMeep = new MeepMeep(700);
 
         RoadRunnerBotEntity myBot = new DefaultBotBuilder(meepMeep)
                 // Set bot constraints: maxVel, maxAccel, maxAngVel, maxAngAccel, track width
@@ -21,9 +21,13 @@ public class MeepMeepTesting {
         myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(62, -16, Math.toRadians(180)))
                 .strafeToConstantHeading(new Vector2d(58, -16))
                 .turnTo(Math.toRadians(201)) //used to be 202
-                .splineToLinearHeading(new Pose2d(5,-38, Math.toRadians(270)), Math.toRadians(270)) //x used to be 4
-                .strafeToConstantHeading(new Vector2d(-2, -61))
-                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(197), new TranslationalVelConstraint(85.0)) //used to be 202
+                .splineToLinearHeading(new Pose2d(-2,-61, Math.toRadians(270)), Math.toRadians(270)) //x used to be 4
+//                .strafeToConstantHeading(new Vector2d(-2, -61))
+//                .strafeToLinearHeading(new Vector2d(10, -48), Math.toRadians(197), new TranslationalVelConstraint(85.0))
+//                .turnTo(Math.toRadians(75))
+//                .splineTo(new Vector2d(58, -16), Math.toRadians(197), new TranslationalVelConstraint(85.0))
+//                .strafeToLinearHeading(new Pose2d(-2,-61, Math.toRadians(270)), Math.toRadians(270)) //x used to be 4
+                .splineToLinearHeading(new Pose2d(58, -16, Math.toRadians(197)), Math.toRadians(-89.71), new TranslationalVelConstraint(85.0)) //used to be 202
                 .turnTo(Math.toRadians(201))
                 .splineToLinearHeading(new Pose2d(-21,-59, Math.toRadians(270)), Math.toRadians(270))
                 .strafeToConstantHeading(new Vector2d(53, -18), new TranslationalVelConstraint(75.0)) //y used to be -16

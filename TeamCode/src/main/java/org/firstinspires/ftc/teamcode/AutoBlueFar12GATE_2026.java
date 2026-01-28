@@ -149,19 +149,19 @@ public class AutoBlueFar12GATE_2026 extends LinearOpMode {
                 .turnTo(Math.toRadians(201)); //used to be 202
 
         TrajectoryActionBuilder PickUpPos2 = MovetoShoot.endTrajectory().fresh()
-                .splineToLinearHeading(new Pose2d(5,-55, Math.toRadians(270)), Math.toRadians(270)); //x used to be 4
+                .splineToLinearHeading(new Pose2d(2,-55, Math.toRadians(270)), Math.toRadians(270)); //x used to be 4
 //                .lineToY(-55, new TranslationalVelConstraint(85.0)); //38
 
         TrajectoryActionBuilder MovetoOpenGate = PickUpPos2.endTrajectory().fresh()
-        .strafeToConstantHeading(new Vector2d(-2, -61));
+                .strafeToConstantHeading(new Vector2d(-2, -61));
 
         TrajectoryActionBuilder ShootPos2 = PickUpPos2.endTrajectory().fresh()
-//                .turnTo(Math.toRadians(201))
-                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(197), new TranslationalVelConstraint(85.0)); //used to be 202
+                .turnTo(Math.toRadians(75))
+                .splineToLinearHeading(new Pose2d(50, -16, Math.toRadians(197)), Math.toRadians(-89.71), new TranslationalVelConstraint(85.0)); //used to be 202
 
         TrajectoryActionBuilder PickUpPos3 = ShootPos2.endTrajectory().fresh()
                 .turnTo(Math.toRadians(201))
-                .splineToLinearHeading(new Pose2d(-21,-59.5, Math.toRadians(270)), Math.toRadians(270));
+                .splineToLinearHeading(new Pose2d(-23,-59.5, Math.toRadians(270)), Math.toRadians(270));
 
         TrajectoryActionBuilder ShootPos3 = PickUpPos3.endTrajectory().fresh()
 //                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(192), new TranslationalVelConstraint(75.0)); //used to be 202
@@ -173,7 +173,7 @@ public class AutoBlueFar12GATE_2026 extends LinearOpMode {
                 );
 
         TrajectoryActionBuilder PickUpPos1 = ShootPos3.endTrajectory().fresh()
-                .splineToLinearHeading(new Pose2d(28.5, -55, Math.toRadians(270)), Math.toRadians(270)); //x used to be 29.5
+                .splineToLinearHeading(new Pose2d(25.5, -55, Math.toRadians(270)), Math.toRadians(270)); //x used to be 29.5
 //                .lineToY(-55, new TranslationalVelConstraint(85.0));
         //                .strafeToLinearHeading(new Vector2d(42, -22), Math.toRadians(90)) // X for both used to be 32
 //                .strafeToConstantHeading(new Vector2d(42, -65)); // Y used to be -55
