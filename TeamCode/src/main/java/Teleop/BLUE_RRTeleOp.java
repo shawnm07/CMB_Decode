@@ -69,6 +69,8 @@ public class BLUE_RRTeleOp extends LinearOpMode {
     public double farVel = 1480;
     public double closeVel = 1230;
     public double targVel = farVel;
+    private static final double CLOSE_TA_THRESH = 0.50;
+
 
     //------------AIM----------
     private Limelight3A ll;
@@ -83,19 +85,34 @@ public class BLUE_RRTeleOp extends LinearOpMode {
     private MecanumDrive drive;
 
     // TODO: put your real field coords (inches) for BLUE and RED goal centers
-    private static final double BLUE_GOAL_X = 0;
-    private static final double BLUE_GOAL_Y = 0;
-    private static final double RED_GOAL_X  = 0;
-    private static final double RED_GOAL_Y  = 0;
+    private static final double GOAL_X = 70.0;
+    double goalX = red ? GOAL_X : -GOAL_X;
+    private static final double goalY =  70.0;
+
 
     private double headingKp = 3.0;   // start 2.5–5
     private double headingKd = 0.2;   // start 0–0.5
     private double lastHeadingErr = 0;
     private double lastHeadingT = 0;
-    private double maxOmega = 1.0;    // max rx power (0..1 ish for your manual drive)
+    private double maxOmega = 1.0;    // max rx power aim
+    private double omegaDeadBand = 1.5;
+    private double distGate = 18;
+    private double degGate = 30;
 
-    double goalX = red ? RED_GOAL_X : BLUE_GOAL_X;
-    double goalY = red ? RED_GOAL_Y : BLUE_GOAL_Y;
+    double snap = 0.25;
+    double snapOut = 0.5;
+
+
+    boolean posInitialized = false;
+
+    // --- Vision persistence filter ---
+    private int visionOutlierStreak = 0;
+    private Pose2d lastVisionPose = null;
+
+    // tune these
+    private static final int OUTLIER_STREAK_TO_ACCEPT = 3;     // how many "bad" frames before we accept
+    private static final double OUTLIER_CONSENSUS_DIST = 8.0;  // inches outlier frames must agree
+    private static final double OUTLIER_CONSENSUS_HEADING = Math.toRadians(20); // degrees outlier frames must agree
 
 
 
@@ -184,20 +201,17 @@ public class BLUE_RRTeleOp extends LinearOpMode {
         telemetry.addData("Status", "Initialized");
         telemetry.update();
 
-        // Wait for the game to start (driver presses PLAY)
         waitForStart();
-        // run until the end of the match (driver presses STOP)
+
+
 
         while (opModeIsActive()) {
-
-            telemetry.addData("Status", "Running");
 
             drive.updatePoseEstimate();
             Pose2d odoPose = drive.localizer.getPose();
 
-
-            double yawDeg = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
-            ll.updateRobotOrientation(yawDeg);
+            double imuYaw = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
+            ll.updateRobotOrientation(Math.toDegrees(imuYaw));
 
             LLResult llr = ll.getLatestResult();
             if (llr != null && llr.isValid() && llr.getBotpose_MT2() != null) {
@@ -205,7 +219,7 @@ public class BLUE_RRTeleOp extends LinearOpMode {
 
                 tx = llr.getTx();
                 ta = llr.getTa();
-                close = ta > 0.5;
+                close = ta > CLOSE_TA_THRESH;
 
                 //LIMELIGHT POSE CORRECTION
 
@@ -218,9 +232,6 @@ public class BLUE_RRTeleOp extends LinearOpMode {
 
                 Pose2d visionPose = new Pose2d(xIn, yIn, hRad);
 
-                // gently correct pose (10%)
-
-                // gate: ignore huge jumps
                 double dx = visionPose.position.x - odoPose.position.x;
                 double dy = visionPose.position.y - odoPose.position.y;
                 double dist = Math.hypot(dx, dy);
@@ -228,23 +239,81 @@ public class BLUE_RRTeleOp extends LinearOpMode {
                 double headingJump = visionPose.heading.toDouble() - odoPose.heading.toDouble();
                 headingJump = wrapAngle(headingJump);
 
-                if (dist < 18.0 && Math.abs(headingJump) < Math.toRadians(25)) { // inches, tune 12-24
-                    double a = 0.10; // blend amount (10%)
+                if (!posInitialized) {
+                    posInitialized = true;
+                    drive.localizer.setPose(visionPose);
+                }
 
-                    double newX = odoPose.position.x + a * dx;
-                    double newY = odoPose.position.y + a * dy;
+                // outlier consistency
+                boolean consistentOutlier = false;
+                if (lastVisionPose != null) {
+                    double vdx = visionPose.position.x - lastVisionPose.position.x;
+                    double vdy = visionPose.position.y - lastVisionPose.position.y;
+                    double vDist = Math.hypot(vdx, vdy);
 
-                    // angle blend with wrap
+                    double vHead = Math.abs(wrapAngle(visionPose.heading.toDouble() - lastVisionPose.heading.toDouble()));
+
+                    consistentOutlier = (vDist < OUTLIER_CONSENSUS_DIST) && (vHead < OUTLIER_CONSENSUS_HEADING);
+                }
+
+                if ((dist < distGate) && (Math.abs(headingJump) < Math.toRadians(degGate))) {
+                    // reset outlier
+                    visionOutlierStreak = 0;
+                    lastVisionPose = visionPose;
+
+                    double newX = odoPose.position.x + snap * dx;
+                    double newY = odoPose.position.y + snap * dy;
+
                     double dH = wrapAngle(visionPose.heading.toDouble() - odoPose.heading.toDouble());
-
-                    double newH = odoPose.heading.toDouble() + a * dH;
+                    double newH = odoPose.heading.toDouble() + snap * dH;
 
                     drive.localizer.setPose(new Pose2d(newX, newY, newH));
-                    odoPose = drive.localizer.getPose();
 
+                } else {
+                    // possible drift
+                    if (consistentOutlier) visionOutlierStreak++;
+                    else visionOutlierStreak = 1; //new streak
+
+                    lastVisionPose = visionPose;
+
+                    if (visionOutlierStreak >= OUTLIER_STREAK_TO_ACCEPT) { // Odom Wrong
+                        visionOutlierStreak = 0;
+
+                        double newX = odoPose.position.x + snapOut * dx;
+                        double newY = odoPose.position.y + snapOut * dy;
+
+                        double dH = wrapAngle(visionPose.heading.toDouble() - odoPose.heading.toDouble());
+                        double newH = odoPose.heading.toDouble() + snapOut * dH;
+
+                        drive.localizer.setPose(new Pose2d(newX, newY, newH));
+                    }
                 }
+
+                odoPose = drive.localizer.getPose();
+
+                //---DEBUG TELEMETRY---
+                telemetry.addLine("\n--- Vision vs Odom ---");
+                telemetry.addData("OdoPose", odoPose);
+                telemetry.addData("VisPose", visionPose);
+
+                telemetry.addData("dx", dx);
+                telemetry.addData("dy", dy);
+                telemetry.addData("dist (in)", dist);
+                telemetry.addData("headingJump (deg)", Math.toDegrees(headingJump));
+
+                telemetry.addData("streak", visionOutlierStreak);
+                telemetry.addData("consistentOutlier", consistentOutlier);
+
+                telemetry.addData("distGate", distGate);
+                telemetry.addData("degGate", degGate);
+                telemetry.addData("snap", snap);
+                telemetry.addData("snapOut", snapOut);
+                //---END TELEMETRY---
+
             } else llValid = false;
 
+
+            //----------FLYWHEEL SPEEDS---------
             if (llValid) {
                 if (close) {
                     targVel = -99.17 * ta + 1324;
@@ -266,14 +335,12 @@ public class BLUE_RRTeleOp extends LinearOpMode {
 
             double y = -gamepad1.left_stick_y;
             double x = gamepad1.left_stick_x * 1.1;
-            double rx = gamepad1.right_stick_x; // default: manual rotation
-
-            boolean aimMode = (gamepad1.a || gamepad2.a || gamepad2.right_trigger > 0);
 
             double rxManual = gamepad1.right_stick_x;
-            if (aimMode && Math.abs(rxManual) < 0.2) rx = computeGoalLockRx(odoPose);
-            else rx = rxManual;
+            double rx = rxManual;
 
+            boolean aimMode = (gamepad1.a || gamepad2.a || gamepad2.right_trigger > 0);
+            if (aimMode && Math.abs(rxManual) < 0.2) rx = computeGoalLockRx(odoPose);
 
 
             if (gamepad1.x) {
@@ -281,6 +348,7 @@ public class BLUE_RRTeleOp extends LinearOpMode {
                 Pose2d p = drive.localizer.getPose();
                 drive.localizer.setPose(new Pose2d(p.position.x, p.position.y, 0));
                 odoPose = drive.localizer.getPose();
+                posInitialized = false;
             }
 
 
@@ -315,19 +383,22 @@ public class BLUE_RRTeleOp extends LinearOpMode {
             }
 
 
-            //FW Adjust
+            //Tuning
             if (gamepad2.dpad_up) {
                 if (!incupDeb) {
                     incupDeb = true;
-                    fwpInc += 0.05;
-                    if (fwpInc > 1) fwpInc = 1;
+                    //Insert Tune Up
+
+                    headingKd += 0.01;
                 }
             } else incupDeb = false;
             if (gamepad2.dpad_down) {
                 if (!incdownDeb) {
                     incdownDeb = true;
-                    fwpInc -= 0.05;
-                    if (fwpInc < 0) fwpInc = 0;
+                    //Insert Tune Down
+
+                    headingKd -= 0.01;
+
                 }
             } else incdownDeb = false;
 
@@ -335,15 +406,19 @@ public class BLUE_RRTeleOp extends LinearOpMode {
             if (gamepad1.dpad_up) {
                 if (!hoodIncUp) {
                     hoodIncUp = true;
-                    hoodPos += 0.05;
-                    if (hoodPos > .8) hoodPos = .8;
+                    //Insert Tune Up
+
+                    headingKp += 0.05;
+
                 }
             } else hoodIncUp = false;
             if (gamepad1.dpad_down) {
                 if (!hoodIncDown) {
                     hoodIncDown = true;
-                    hoodPos -= 0.05;
-                    if (hoodPos < 0) hoodPos = 0;
+                    //Insert Tune Down
+
+                    headingKp -= 0.05;
+
                 }
             } else hoodIncDown = false;
 
@@ -399,22 +474,29 @@ public class BLUE_RRTeleOp extends LinearOpMode {
             LHS.setPosition(1-hoodPos);
 
 
-            telemetry.addData("botHeading", botHeading);
-            telemetry.addData("ButtonNumber = ", ButtonNumber);
+            double rrHeading = odoPose.heading.toDouble();
+            double headingDiff = wrapAngle(imuYaw - rrHeading);
+
+            telemetry.addData("IMU yaw", imuYaw);
+            telemetry.addData("RR heading", Math.toDegrees(rrHeading));
+            telemetry.addData("IMU-RR diff", Math.toDegrees(headingDiff));
+
+            telemetry.addData("\nPosition", drive.localizer.getPose());
             telemetry.addData("throttle", throttle);
-            telemetry.addData("speedRPM", FWL.getVelocity());
-            telemetry.addData("FL pose", FL.getCurrentPosition());
-            telemetry.addData("FR pose", FR.getCurrentPosition());
-            telemetry.addData("BR pose", BR.getCurrentPosition());
-            telemetry.addData("BL pose", BL.getCurrentPosition());
-            telemetry.addData("Hood Pos", hoodPos);
-            telemetry.addData("FWP INC!!!", fwpInc);
-            telemetry.addData("FWP", fwp);
-            telemetry.addData("DL", DL.getDistance(DistanceUnit.CM));
+
+            telemetry.addData("\nDL", DL.getDistance(DistanceUnit.CM));
             telemetry.addData("DR", DR.getDistance(DistanceUnit.CM));
             telemetry.addData("LOADED", loaded);
 
-            telemetry.addData("\nFWL", FWL.getVelocity());
+            telemetry.addData("\nTarget Velocity", targVel);
+            telemetry.addData("FlyWheel RPM", FWL.getVelocity());
+            telemetry.addData("Hood Pos", hoodPos);
+
+            //TUNING ONLY
+            telemetry.addLine("\nTuning:");
+            telemetry.addData("HeadingKp", headingKp);
+            telemetry.addData("HeadingKd", headingKd);
+
             telemetry.update();
         }
     }
@@ -430,13 +512,11 @@ public class BLUE_RRTeleOp extends LinearOpMode {
         double currentHeading = pose.heading.toDouble(); // radians
 
         // angle error wrap to (-pi, pi]
-        double err = targetHeading - currentHeading;
-        while (err > Math.PI) err -= 2 * Math.PI;
-        while (err < -Math.PI) err += 2 * Math.PI;
+        double err = wrapAngle(targetHeading - currentHeading);
 
         double now = getRuntime();
         double dt = now - lastHeadingT;
-        if (dt <= 0) dt = 1e-3;
+        if (dt <= 1e-3) dt = 1e-3;
         lastHeadingT = now;
 
         double derr = (err - lastHeadingErr) / dt;
@@ -449,7 +529,7 @@ public class BLUE_RRTeleOp extends LinearOpMode {
         omega *= (0.4 + 0.6 * throttle);
 
         // optional: deadband to avoid jitter
-        if (Math.abs(err) < Math.toRadians(1.5)) omega = 0;
+        if (Math.abs(err) < Math.toRadians(omegaDeadBand)) omega = 0;
 
         return omega;
     }
