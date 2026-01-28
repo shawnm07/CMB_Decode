@@ -160,7 +160,7 @@ public class AutoBlueFar9_2026 extends LinearOpMode {
 
         TrajectoryActionBuilder PickUpPos2 = ShootPos1.endTrajectory().fresh()
                 .turnTo(Math.toRadians(201))
-                .splineToLinearHeading(new Pose2d(5,-38, Math.toRadians(270)), Math.toRadians(270)) //x used to be 4
+                .splineToLinearHeading(new Pose2d(5,-38, Math.toRadians(270)), Math.toRadians(270)) //x used to be 4,
                 .lineToY(-55, new TranslationalVelConstraint(85.0));
 
         TrajectoryActionBuilder ShootPos2 = PickUpPos2.endTrajectory().fresh()
