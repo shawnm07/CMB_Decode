@@ -111,9 +111,9 @@ public class BLUE_RRTeleOp extends LinearOpMode {
 
     // tune these
     private static final int INIT_STREAK = 3;
-    private static final int OUTLIER_STREAK = 4;
+    private static final int OUTLIER_STREAK = 5;
 
-    private static final double CONSENSUS_DIST = 10.0;  // inches frames must agree
+    private static final double CONSENSUS_DIST = 12.0;  // inches frames must agree
     private static final double CONSENSUS_HEADING = Math.toRadians(20); // degrees frames must agree
     private static final double MIN_TA = 0.08;
     private int initCount = 0;
@@ -237,7 +237,7 @@ public class BLUE_RRTeleOp extends LinearOpMode {
 
                 Pose2d visionPose = new Pose2d(xIn, yIn, hRad);
 
-                boolean inBound = (Math.abs(xIn) < 200 && Math.abs(yIn) < 200);
+                boolean inBound = (Math.abs(xIn) < 216 && Math.abs(yIn) < 216);
 
                 double dx = visionPose.position.x - odoPose.position.x;
                 double dy = visionPose.position.y - odoPose.position.y;
@@ -296,7 +296,7 @@ public class BLUE_RRTeleOp extends LinearOpMode {
                         consistentOutlier = (vDist < CONSENSUS_DIST) && (vHead < CONSENSUS_HEADING);
                     }
 
-                    if ((dist < distGate) && (Math.abs(headingJump) < Math.toRadians(degGate))) {
+                    if ((dist < distGate) && (Math.abs(headingJump) < Math.toRadians(degGate)) && ta > MIN_TA) {
                         visionOutlierStreak = 0; // reset outlier
                         lastVisionPose = visionPose;
 
@@ -311,7 +311,7 @@ public class BLUE_RRTeleOp extends LinearOpMode {
                     } else {
                         // possible drift
                         if (consistentOutlier && inBound && ta > MIN_TA) visionOutlierStreak++;
-                        else visionOutlierStreak = 1;
+                        else visionOutlierStreak = 0;
 
                         lastVisionPose = visionPose;
 
@@ -324,7 +324,7 @@ public class BLUE_RRTeleOp extends LinearOpMode {
                             double dH = wrapAngle(visionPose.heading.toDouble() - odoPose.heading.toDouble());
                             double newH = odoPose.heading.toDouble() + snapOut * dH;
 
-                            drive.localizer.setPose(new Pose2d(newX, newY, newH));
+                            if (inBound && ta > MIN_TA) drive.localizer.setPose(new Pose2d(newX, newY, newH));
                         }
                     }
                 }
@@ -571,7 +571,7 @@ public class BLUE_RRTeleOp extends LinearOpMode {
         double derr = (err - lastHeadingErr) / dt;
         lastHeadingErr = err;
 
-        double omega = headingKp * err + headingKd * derr;
+        double omega = headingKp * err + headingKd * derr; //Calculate Omega
 
         // convert to your rx power range
         omega = Range.clip(omega, -maxOmega, maxOmega);
