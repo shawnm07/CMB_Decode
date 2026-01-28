@@ -156,11 +156,11 @@ public class AutoBlueFar12GATE_2026 extends LinearOpMode {
                 .strafeToConstantHeading(new Vector2d(-2, -61));
 
         TrajectoryActionBuilder ShootPos2 = PickUpPos2.endTrajectory().fresh()
-                .turnTo(Math.toRadians(75))
-                .splineToLinearHeading(new Pose2d(50, -16, Math.toRadians(197)), Math.toRadians(-89.71), new TranslationalVelConstraint(85.0)); //used to be 202
+                .lineToY(-60, new TranslationalVelConstraint(85.0)) //38
+                .splineToLinearHeading(new Pose2d(50, -16, Math.toRadians(197)), Math.toRadians(215), new TranslationalVelConstraint(85.0)) //used to be 202
+                .turnTo(Math.toRadians(201));
 
         TrajectoryActionBuilder PickUpPos3 = ShootPos2.endTrajectory().fresh()
-                .turnTo(Math.toRadians(201))
                 .splineToLinearHeading(new Pose2d(-23,-59.5, Math.toRadians(270)), Math.toRadians(270));
 
         TrajectoryActionBuilder ShootPos3 = PickUpPos3.endTrajectory().fresh()
@@ -168,9 +168,9 @@ public class AutoBlueFar12GATE_2026 extends LinearOpMode {
 
 //                .turnTo(Math.toRadians(269))
 //                .splineToLinearHeading(new Pose2d(58,-16, Math.toRadians(202)), Math.toRadians(202), new TranslationalVelConstraint(75.0));;
-                .strafeToConstantHeading(new Vector2d(53, -18), new TranslationalVelConstraint(75.0)) //y used to be -16
-                .turnTo(Math.toRadians(201) //used to be 202
-                );
+                .lineToY(-58, new TranslationalVelConstraint(85.0))
+                .splineToLinearHeading(new Pose2d(50, -18, Math.toRadians(200)), Math.toRadians(215), new TranslationalVelConstraint(75.0)) //y used to be -16
+                .turnTo(Math.toRadians(201)); //used to be 202
 
         TrajectoryActionBuilder PickUpPos1 = ShootPos3.endTrajectory().fresh()
                 .splineToLinearHeading(new Pose2d(25.5, -55, Math.toRadians(270)), Math.toRadians(270)); //x used to be 29.5
