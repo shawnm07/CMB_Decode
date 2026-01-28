@@ -12,7 +12,6 @@ import com.acmerobotics.roadrunner.SleepAction;
 import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
 import com.acmerobotics.roadrunner.TranslationalVelConstraint;
 import com.acmerobotics.roadrunner.Vector2d;
-import com.acmerobotics.roadrunner.VelConstraint;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.hardware.rev.Rev2mDistanceSensor;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
@@ -28,8 +27,8 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 @Config
-@Autonomous(name = "AutoRedFar2026", group = "Autonomous")
-public class AutoRedFar2026 extends LinearOpMode {
+@Autonomous(name = "AutoRedFar12", group = "Autonomous")
+public class AutoRedFar12 extends LinearOpMode {
 
     private IMU imu;
     private DcMotor FR;

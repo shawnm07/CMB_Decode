@@ -18,7 +18,20 @@ public class MeepMeepTesting {
                 .setDimensions(14, 17.25)
                  .build();
 
-//        myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(62, 16, Math.toRadians(180)))
+        myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(62, -16, Math.toRadians(180)))
+                .strafeToConstantHeading(new Vector2d(58, -16))
+                .turnTo(Math.toRadians(201)) //used to be 202
+                .splineToLinearHeading(new Pose2d(5,-38, Math.toRadians(270)), Math.toRadians(270)) //x used to be 4
+                .strafeToConstantHeading(new Vector2d(-2, -61))
+                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(197), new TranslationalVelConstraint(85.0)) //used to be 202
+                .turnTo(Math.toRadians(201))
+                .splineToLinearHeading(new Pose2d(-21,-59, Math.toRadians(270)), Math.toRadians(270))
+                .strafeToConstantHeading(new Vector2d(53, -18), new TranslationalVelConstraint(75.0)) //y used to be -16
+                .turnTo(Math.toRadians(201)) //used to be 202
+                .splineToLinearHeading(new Pose2d(29, -38, Math.toRadians(270)), Math.toRadians(270)) //x used to be 29.5
+                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(202), new TranslationalVelConstraint(85.0))
+                .strafeToLinearHeading(new Vector2d(40, -16), Math.toRadians(202), new TranslationalVelConstraint(100.0))
+
 //                .turnTo(Math.toRadians(161))
 //                .splineToLinearHeading(new Pose2d(32, 55, Math.toRadians(90)), Math.toRadians(90))
 //                .strafeToConstantHeading(new Vector2d(32, 55))
@@ -33,7 +46,7 @@ public class MeepMeepTesting {
 //                .splineToLinearHeading(new Pose2d(-15,55, Math.toRadians(90)), Math.toRadians(90))
 //
 //                .strafeToLinearHeading(new Vector2d(62, 16), Math.toRadians(160))
-//                .build());
+                .build());
 
         //Red Side
 //        myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(62, 16, Math.toRadians(180)))
@@ -59,23 +72,8 @@ public class MeepMeepTesting {
 //                .turnTo(Math.toRadians(90))
 
 
-        //BlueFar12GATE
-        myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(62, -16, Math.toRadians(180)))
-                .strafeToConstantHeading(new Vector2d(58, -16))
-                .turnTo(Math.toRadians(201)) //used to be 202
-                .splineToLinearHeading(new Pose2d(5,-38, Math.toRadians(270)), Math.toRadians(270))
-                .lineToY(-55, new TranslationalVelConstraint(85.0))
-                .strafeToConstantHeading(new Vector2d(-2, -61))
-                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(197), new TranslationalVelConstraint(85.0))
-                .turnTo(Math.toRadians(201))
-                .splineToLinearHeading(new Pose2d(-21,-59, Math.toRadians(270)), Math.toRadians(270))
-                .strafeToConstantHeading(new Vector2d(53, -18), new TranslationalVelConstraint(75.0))
-                .turnTo(Math.toRadians(201)) // used to be 202
-                .splineToLinearHeading(new Pose2d(29, -38, Math.toRadians(270)), Math.toRadians(270))
-                .lineToY(-55, new TranslationalVelConstraint(85.0))
-                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(202), new TranslationalVelConstraint(85.0))
-                .strafeToLinearHeading(new Vector2d(40, -16), Math.toRadians(202), new TranslationalVelConstraint(100.0))
-                        .build());
+
+
 
 
 
