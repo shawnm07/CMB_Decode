@@ -110,9 +110,11 @@ public class BLUE_RRTeleOp extends LinearOpMode {
     private Pose2d lastVisionPose = null;
 
     // tune these
-    private static final int STREAK_TO_ACCEPT = 4;     // how many "bad" frames before we accept
-    private static final double CONSENSUS_DIST = 8.0;  // inches frames must agree
-    private static final double CONSENSUS_HEADING = Math.toRadians(15); // degrees frames must agree
+    private static final int INIT_STREAK = 3;
+    private static final int OUTLIER_STREAK = 4;
+
+    private static final double CONSENSUS_DIST = 10.0;  // inches frames must agree
+    private static final double CONSENSUS_HEADING = Math.toRadians(20); // degrees frames must agree
     private static final double MIN_TA = 0.08;
     private int initCount = 0;
     private Pose2d initLast = null;
@@ -235,12 +237,16 @@ public class BLUE_RRTeleOp extends LinearOpMode {
 
                 Pose2d visionPose = new Pose2d(xIn, yIn, hRad);
 
+                boolean inBound = (Math.abs(xIn) < 200 && Math.abs(yIn) < 200);
+
                 double dx = visionPose.position.x - odoPose.position.x;
                 double dy = visionPose.position.y - odoPose.position.y;
                 double dist = Math.hypot(dx, dy);
 
                 double headingJump = visionPose.heading.toDouble() - odoPose.heading.toDouble();
                 headingJump = wrapAngle(headingJump);
+
+                boolean consistentOutlier = false;
 
 
                 //----INITIALIZE POSE-----
@@ -258,68 +264,72 @@ public class BLUE_RRTeleOp extends LinearOpMode {
 
                             if (dd < CONSENSUS_DIST && dh < CONSENSUS_HEADING) {
                                 initCount++;
+                                initLast = visionPose;
                             } else {
                                 initCount = 1; // restart if jumped
                                 initLast = visionPose;
                             }
                         }
 
-                        if (initCount >= STREAK_TO_ACCEPT) {
-                            drive.localizer.setPose(visionPose);
-                            posInitialized = true;
-                            initCount = 0;
-                            initLast = null;
+                        if (initCount >= INIT_STREAK) {
+                            if (inBound) {
+                                drive.localizer.setPose(visionPose);
+                                posInitialized = true;
+                                initCount = 0;
+                                initLast = null;
+                            }
                         }
                     } else {
                         initCount = 0;
                         initLast = null;
                     }
-                }
-
-
-                //----OUTLIER CHECK----
-                boolean consistentOutlier = false;
-                if (lastVisionPose != null) {
-                    double vdx = visionPose.position.x - lastVisionPose.position.x;
-                    double vdy = visionPose.position.y - lastVisionPose.position.y;
-                    double vDist = Math.hypot(vdx, vdy);
-
-                    double vHead = Math.abs(wrapAngle(visionPose.heading.toDouble() - lastVisionPose.heading.toDouble()));
-
-                    consistentOutlier = (vDist < CONSENSUS_DIST) && (vHead < CONSENSUS_HEADING);
-                }
-
-                if ((dist < distGate) && (Math.abs(headingJump) < Math.toRadians(degGate))) {
-                    visionOutlierStreak = 0; // reset outlier
-                    lastVisionPose = visionPose;
-
-                    double newX = odoPose.position.x + snap * dx;
-                    double newY = odoPose.position.y + snap * dy;
-
-                    double dH = wrapAngle(visionPose.heading.toDouble() - odoPose.heading.toDouble());
-                    double newH = odoPose.heading.toDouble() + snap * dH;
-
-                    drive.localizer.setPose(new Pose2d(newX, newY, newH));
-
                 } else {
-                    // possible drift
-                    if (consistentOutlier) visionOutlierStreak++;
-                    else visionOutlierStreak = 1; //new streak
 
-                    lastVisionPose = visionPose;
+                    //----OUTLIER CHECK----
+                    if (lastVisionPose != null) {
+                        double vdx = visionPose.position.x - lastVisionPose.position.x;
+                        double vdy = visionPose.position.y - lastVisionPose.position.y;
+                        double vDist = Math.hypot(vdx, vdy);
 
-                    if (visionOutlierStreak >= STREAK_TO_ACCEPT) { // Odom Wrong
-                        visionOutlierStreak = 0;
+                        double vHead = Math.abs(wrapAngle(visionPose.heading.toDouble() - lastVisionPose.heading.toDouble()));
 
-                        double newX = odoPose.position.x + snapOut * dx;
-                        double newY = odoPose.position.y + snapOut * dy;
+                        consistentOutlier = (vDist < CONSENSUS_DIST) && (vHead < CONSENSUS_HEADING);
+                    }
+
+                    if ((dist < distGate) && (Math.abs(headingJump) < Math.toRadians(degGate))) {
+                        visionOutlierStreak = 0; // reset outlier
+                        lastVisionPose = visionPose;
+
+                        double newX = odoPose.position.x + snap * dx;
+                        double newY = odoPose.position.y + snap * dy;
 
                         double dH = wrapAngle(visionPose.heading.toDouble() - odoPose.heading.toDouble());
-                        double newH = odoPose.heading.toDouble() + snapOut * dH;
+                        double newH = odoPose.heading.toDouble() + snap * dH;
 
-                        drive.localizer.setPose(new Pose2d(newX, newY, newH));
+                        if (inBound) drive.localizer.setPose(new Pose2d(newX, newY, newH));
+
+                    } else {
+                        // possible drift
+                        if (consistentOutlier && inBound && ta > MIN_TA) visionOutlierStreak++;
+                        else visionOutlierStreak = 1;
+
+                        lastVisionPose = visionPose;
+
+                        if (visionOutlierStreak >= OUTLIER_STREAK) { // Odom Wrong
+                            visionOutlierStreak = 0;
+
+                            double newX = odoPose.position.x + snapOut * dx;
+                            double newY = odoPose.position.y + snapOut * dy;
+
+                            double dH = wrapAngle(visionPose.heading.toDouble() - odoPose.heading.toDouble());
+                            double newH = odoPose.heading.toDouble() + snapOut * dH;
+
+                            drive.localizer.setPose(new Pose2d(newX, newY, newH));
+                        }
                     }
                 }
+
+
 
                 odoPose = drive.localizer.getPose();
 
@@ -335,6 +345,9 @@ public class BLUE_RRTeleOp extends LinearOpMode {
 
                 telemetry.addData("streak", visionOutlierStreak);
                 telemetry.addData("consistentOutlier", consistentOutlier);
+
+                telemetry.addData("initialized", posInitialized);
+                telemetry.addData("init streak", initCount);
 
                 telemetry.addData("distGate", distGate);
                 telemetry.addData("degGate", degGate);
