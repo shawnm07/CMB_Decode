@@ -86,21 +86,21 @@ public class BLUE_RRTeleOp extends LinearOpMode {
 
     // TODO: put your real field coords (inches) for BLUE and RED goal centers
     private static final double GOAL_X = 70.0;
-    double goalX = red ? GOAL_X : -GOAL_X;
-    private static final double goalY =  70.0;
+    double goalY = red ? GOAL_X : -GOAL_X;
+    private static final double goalX =  -70.0;
 
 
     private double headingKp = 3.0;   // start 2.5–5
     private double headingKd = 0.2;   // start 0–0.5
     private double lastHeadingErr = 0;
     private double lastHeadingT = 0;
-    private double maxOmega = 1.0;    // max rx power aim
+    private double maxOmega = 0.8;    // max rx power aim
     private double omegaDeadBand = 1.5;
     private double distGate = 18;
     private double degGate = 30;
 
-    double snap = 0.25;
-    double snapOut = 0.5;
+    double snap = .8;
+    double snapOut = .8;
 
 
     boolean posInitialized = false;
@@ -110,11 +110,11 @@ public class BLUE_RRTeleOp extends LinearOpMode {
     private Pose2d lastVisionPose = null;
 
     // tune these
-    private static final int INIT_STREAK = 3;
-    private static final int OUTLIER_STREAK = 5;
+    private static final int INIT_STREAK = 2;
+    private static final int OUTLIER_STREAK = 3;
 
-    private static final double CONSENSUS_DIST = 12.0;  // inches frames must agree
-    private static final double CONSENSUS_HEADING = Math.toRadians(20); // degrees frames must agree
+    private static final double CONSENSUS_DIST = 24;  // inches frames must agree
+    private static final double CONSENSUS_HEADING = Math.toRadians(35); // degrees frames must agree
     private static final double MIN_TA = 0.08;
     private int initCount = 0;
     private Pose2d initLast = null;
@@ -228,7 +228,7 @@ public class BLUE_RRTeleOp extends LinearOpMode {
 
                 //LIMELIGHT POSE CORRECTION
 
-                Pose3D p = llr.getBotpose_MT2();
+                Pose3D p = llr.getBotpose();
 
                 double xIn = p.getPosition().x * 39.3701;
                 double yIn = p.getPosition().y * 39.3701;
@@ -334,9 +334,9 @@ public class BLUE_RRTeleOp extends LinearOpMode {
                 odoPose = drive.localizer.getPose();
 
                 //---DEBUG TELEMETRY---
-                telemetry.addLine("\n--- Vision vs Odom ---");
-                telemetry.addData("OdoPose", odoPose);
-                telemetry.addData("VisPose", visionPose);
+                //telemetry.addLine("\n--- Vision vs Odom ---");
+                /*telemetry.addData("OdoPose", odoPose);
+                telemetry.addData("\nVisPose", visionPose);
 
                 telemetry.addData("dx", dx);
                 telemetry.addData("dy", dy);
@@ -352,7 +352,7 @@ public class BLUE_RRTeleOp extends LinearOpMode {
                 telemetry.addData("distGate", distGate);
                 telemetry.addData("degGate", degGate);
                 telemetry.addData("snap", snap);
-                telemetry.addData("snapOut", snapOut);
+                telemetry.addData("snapOut", snapOut); */
                 //---END TELEMETRY---
 
             } else llValid = false;
@@ -526,25 +526,25 @@ public class BLUE_RRTeleOp extends LinearOpMode {
             double rrHeading = odoPose.heading.toDouble();
             double headingDiff = wrapAngle(imuYaw - rrHeading);
 
+            //TUNING ONLY
+            //telemetry.addLine("Tuning:");
+            telemetry.addData("HeadingKp", headingKp);
+            telemetry.addData("HeadingKd", headingKd);
+
             telemetry.addData("IMU yaw", Math.toDegrees(imuYaw));
             telemetry.addData("RR heading", Math.toDegrees(rrHeading));
             telemetry.addData("IMU-RR diff", Math.toDegrees(headingDiff));
 
-            telemetry.addData("\nPosition", drive.localizer.getPose());
+            telemetry.addData("Position", drive.localizer.getPose());
             telemetry.addData("throttle", throttle);
 
-            telemetry.addData("\nDL", DL.getDistance(DistanceUnit.CM));
+            telemetry.addData("DL", DL.getDistance(DistanceUnit.CM));
             telemetry.addData("DR", DR.getDistance(DistanceUnit.CM));
             telemetry.addData("LOADED", loaded);
 
-            telemetry.addData("\nTarget Velocity", targVel);
+            telemetry.addData("Target Velocity", targVel);
             telemetry.addData("FlyWheel RPM", FWL.getVelocity());
             telemetry.addData("Hood Pos", hoodPos);
-
-            //TUNING ONLY
-            telemetry.addLine("\nTuning:");
-            telemetry.addData("HeadingKp", headingKp);
-            telemetry.addData("HeadingKd", headingKd);
 
             telemetry.update();
         }
