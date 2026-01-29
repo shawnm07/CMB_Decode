@@ -79,7 +79,7 @@ public class BLUE_V2TeleOp extends LinearOpMode {
     double PowerMult = 0.06;
     double root = 1.6;
     public double aimPower = 0;
-    public double maxAimDelta = 0.05;
+    public double maxAimDelta = 0.3;
     public double desiredAimPower = 0;
     double txOffset = -2.5;
     double lastAimTime = 0;
@@ -304,6 +304,17 @@ public class BLUE_V2TeleOp extends LinearOpMode {
             RHS.setPosition(hoodPos);
             LHS.setPosition(1 - hoodPos);
 
+            //Tuning
+            if (gamepad1.dpadUpWasPressed()) PowerMult += 0.03;
+            if (gamepad1.dpadDownWasPressed()) PowerMult -= 0.03;
+            if (gamepad1.dpadLeftWasPressed()) root -= 0.03;
+            if (gamepad1.dpadRightWasPressed()) root += 0.03;
+            if (gamepad2.dpadUpWasPressed()) offset += 0.03;
+            if (gamepad2.dpadDownWasPressed()) offset -= 0.03;
+            if (gamepad2.dpadLeftWasPressed()) headingKp -= 0.05;
+            if (gamepad2.dpadRightWasPressed()) headingKp += 0.05;
+
+
             // ---- Telemetry ----
             telemetry.addData("LL valid", llValid);
             telemetry.addData("tx", llValid ? tx : 0);
@@ -313,8 +324,12 @@ public class BLUE_V2TeleOp extends LinearOpMode {
             telemetry.addData("rxUsed", rx);
 
             telemetry.addData("RR Pose", odoPose);
-            telemetry.addData("HeadingKp", headingKp);
-            telemetry.addData("HeadingKd", headingKd);
+            //telemetry.addData("HeadingKp", headingKp);
+            //telemetry.addData("HeadingKd", headingKd);
+            telemetry.addData("PowerMult", PowerMult);
+            telemetry.addData("root", root);
+            telemetry.addData("offset", offset);
+            telemetry.addData("headingKp", headingKp);
 
             telemetry.addData("Target Velocity", targVel);
             telemetry.addData("FlyWheel RPM", FWL.getVelocity());
