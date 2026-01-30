@@ -146,7 +146,7 @@ public class AutoBlueFar12GATE_2026 extends LinearOpMode {
 
         TrajectoryActionBuilder MovetoShoot = drive.actionBuilder(initialPose)
                 .strafeToConstantHeading(new Vector2d(58, -16))
-                .turnTo(Math.toRadians(201)); //used to be 202
+                .turnTo(Math.toRadians(202)); //used to be 202, 201
 
         TrajectoryActionBuilder PickUpPos2 = MovetoShoot.endTrajectory().fresh()
 //                .splineToLinearHeading(new Pose2d(2,-55, Math.toRadians(270)), Math.toRadians(270)); //x used to be 4
@@ -159,7 +159,7 @@ public class AutoBlueFar12GATE_2026 extends LinearOpMode {
 
         TrajectoryActionBuilder ShootPos2 = PickUpPos2.endTrajectory().fresh()
                 .lineToY(-32, new TranslationalVelConstraint(85.0)) //38
-                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(207), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
+                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(201), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
 //                .turnTo(Math.toRadians(201));
 
         TrajectoryActionBuilder PickUpPos3 = ShootPos2.endTrajectory().fresh()
@@ -181,16 +181,16 @@ public class AutoBlueFar12GATE_2026 extends LinearOpMode {
 //                .splineToLinearHeading(new Pose2d(29, -38, Math.toRadians(270)), Math.toRadians(270)) //x used to be 29.5
 //                .lineToY(-55, new TranslationalVelConstraint(85.0));
         //new shoot 3rd from close
-                .strafeToLinearHeading(new Vector2d(29, -35), Math.toRadians(270)) //x used to be 29.5 y usedx to be -38
+                .strafeToLinearHeading(new Vector2d(29, -30), Math.toRadians(270)) //x used to be 29.5 y usedx to be -38
                 .strafeToLinearHeading(new Vector2d(29, -55), Math.toRadians(270));
 //                .lineToY(-55, new TranslationalVelConstraint(85.0));
 
         TrajectoryActionBuilder ShootPos1 = PickUpPos1.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(201), new TranslationalVelConstraint(75.0)); //yused to be 202
+                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(200), new TranslationalVelConstraint(75.0)); //yused to be 202
 //                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
 
         TrajectoryActionBuilder End = ShootPos1.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(40, -16), Math.toRadians(201), new TranslationalVelConstraint(100.0));;
+                .strafeToLinearHeading(new Vector2d(40, -16), Math.toRadians(20), new TranslationalVelConstraint(100.0));;
 
 
         waitForStart();

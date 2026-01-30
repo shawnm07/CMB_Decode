@@ -81,12 +81,16 @@ public class Blue_TournV2 extends LinearOpMode {
     double txOffset = 0;
     double lastAimTime = 0;
     double movePower;
-
-    boolean close = false;
+    double minAim = 0.08;
+//    double compensation = 0;
+//    double compM = 0.050;
+//    double compB = 0.1;
+//    double dtx = 0;
     double tx;
-    double txOld;
+    double lastTx;
     double txCurrent;
     double ta;
+    boolean close = false;
 
     LLResult LLR;
 
@@ -436,7 +440,7 @@ public class Blue_TournV2 extends LinearOpMode {
     //AIM FUNCTIONS
 
     public double Aim() {
-        LLR = ll.getLatestResult();
+        //LLR = ll.getLatestResult();
         double now = getRuntime();
         double dt = now - lastAimTime;
         lastAimTime = now;
@@ -453,14 +457,19 @@ public class Blue_TournV2 extends LinearOpMode {
         if(LLR!=null&&LLR.isValid()) {
             double tx = LLR.getTx() + (txOffset * (red?-1:1));
             txCurrent  = tx;
+            double txSign = Math.signum(txCurrent);
+//            dtx = Math.abs(lastTx - txCurrent);
+//            compensation = -compM*dtx + compB;
+//            double signedComp = txSign * compensation;
 
             double shapedTx = Math.signum(txCurrent) * Math.pow(Math.abs(txCurrent), 1.0 / mRoot);
 
             if (Math.abs(txCurrent) > aimthresh) {
 
-                double txSign = Math.signum(txCurrent);
-                desiredAimPower = (mPowerMult * shapedTx)-(txSign*mOffset);
+
+                desiredAimPower = ((mPowerMult * shapedTx)-(txSign*mOffset)); // + signedComp;
                 desiredAimPower = Range.clip(desiredAimPower, -maxPower, maxPower);
+                if (Math.abs(desiredAimPower)<minAim) desiredAimPower = minAim*txSign;
 
                 aimPower += Range.clip(desiredAimPower - aimPower, -maxDelta, maxDelta);
                 power = desiredAimPower;
@@ -469,7 +478,7 @@ public class Blue_TournV2 extends LinearOpMode {
                 aimPower = 0;
                 power = 0;
             }
-
+            lastTx = txCurrent;
         } else power = 0;
 
 
@@ -479,6 +488,7 @@ public class Blue_TournV2 extends LinearOpMode {
         telemetry.addData("ta", LLR != null ? LLR.getTa() : 0);
         telemetry.addData("aimPower", aimPower);
         telemetry.addLine("\n");
+
         return power;
     }
 

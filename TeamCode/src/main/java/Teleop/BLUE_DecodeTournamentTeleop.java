@@ -195,7 +195,7 @@ public class BLUE_DecodeTournamentTeleop extends LinearOpMode {
                 throttle = 0.35;
             }
             if (gamepad1.right_bumper) {
-                throttle = 1;
+                throttle = 0.9; // used to be 1
             }
 
             double y = -gamepad1.left_stick_y;
