@@ -71,18 +71,24 @@ public class Blue_TournV2 extends LinearOpMode {
     boolean AimMode = false;
     double aimthresh = 1;
     double maxPower = 1;
-    double offset = 0.4;
-    double PowerMult = .26;
-    double root = 2.64;
+    double offset = .34;
+    double PowerMult = .34;
+    double MoveMult = 0.7;
+    double root = 5.37;
     public double aimPower = 0;
     public double maxAimDelta = 0.05;
     public double desiredAimPower = 0;
     double txOffset = 0;
     double lastAimTime = 0;
+    double movePower;
 
     boolean close = false;
     double tx;
+    double txOld;
+    double txCurrent;
     double ta;
+
+    LLResult LLR;
 
     public double getDistanceLeft() {
         return DL.getDistance(DistanceUnit.CM);
@@ -170,10 +176,10 @@ public class Blue_TournV2 extends LinearOpMode {
             telemetry.addData("Status", "Running");
 
             try {
-                LLResult llr = ll.getLatestResult();
-                if (llr != null && llr.isValid()) {
-                    tx = llr.getTx();
-                    ta = llr.getTa();
+                LLR = ll.getLatestResult();
+                if (LLR != null && LLR.isValid()) {
+                    tx = LLR.getTx();
+                    ta = LLR.getTa();
                     close = ta > 0.5;
                 }
 
@@ -394,10 +400,15 @@ public class Blue_TournV2 extends LinearOpMode {
             if (gamepad1.dpadRightWasPressed()) root += 0.03;
             if (gamepad2.dpadUpWasPressed()) offset += 0.01;
             if (gamepad2.dpadDownWasPressed()) offset -= 0.01;
+            if (gamepad2.dpadLeftWasPressed()) MoveMult -= 0.03;
+            if (gamepad2.dpadRightWasPressed()) MoveMult += 0.03;
+
 
             telemetry.addData("PowerMult", PowerMult);
             telemetry.addData("root", root);
             telemetry.addData("offset", offset);
+            telemetry.addData("moveMult", MoveMult);
+            telemetry.addData("movePower", movePower);
 
 
             telemetry.addData("botHeading", botHeading);
@@ -423,21 +434,30 @@ public class Blue_TournV2 extends LinearOpMode {
     //AIM FUNCTIONS
 
     public double Aim() {
-        LLResult llr = ll.getLatestResult();
+        LLR = ll.getLatestResult();
         double now = getRuntime();
         double dt = now - lastAimTime;
         lastAimTime = now;
         double maxDelta = maxAimDelta * dt;
         double power = 0;
 
-        if(llr!=null&&llr.isValid()) {
-            double tx = llr.getTx() + (txOffset * (red?-1:1));
-            double shapedTx = Math.signum(tx) * Math.pow(Math.abs(tx), 1.0 / root);
+        movePower = Math.sqrt(Math.abs(Math.pow(gamepad1.left_stick_x,2) +Math.pow(gamepad1.left_stick_y,2)));
+        boolean moving = (movePower > 0.15);
+        double mRoot = root;
+        double mPowerMult = moving ? PowerMult * MoveMult : PowerMult;
+        double mOffset = offset;
 
-            if (Math.abs(tx) > aimthresh) {
 
-                double txSign = Math.signum(tx);
-                desiredAimPower = (PowerMult * shapedTx)-(txSign*offset);
+        if(LLR!=null&&LLR.isValid()) {
+            double tx = LLR.getTx() + (txOffset * (red?-1:1));
+            txCurrent  = tx;
+
+            double shapedTx = Math.signum(txCurrent) * Math.pow(Math.abs(txCurrent), 1.0 / mRoot);
+
+            if (Math.abs(txCurrent) > aimthresh) {
+
+                double txSign = Math.signum(txCurrent);
+                desiredAimPower = (mPowerMult * shapedTx)-(txSign*mOffset);
                 desiredAimPower = Range.clip(desiredAimPower, -maxPower, maxPower);
 
                 aimPower += Range.clip(desiredAimPower - aimPower, -maxDelta, maxDelta);
@@ -448,13 +468,13 @@ public class Blue_TournV2 extends LinearOpMode {
                 power = 0;
             }
 
-
-
         } else power = 0;
 
-        telemetry.addData("LL valid", llr != null && llr.isValid());
-        telemetry.addData("tx", llr != null ? llr.getTx()+txOffset : 0);
-        telemetry.addData("ta", llr != null ? llr.getTa() : 0);
+
+
+        telemetry.addData("LL valid", LLR != null && LLR.isValid());
+        telemetry.addData("tx", LLR != null ? LLR.getTx()+txOffset : 0);
+        telemetry.addData("ta", LLR != null ? LLR.getTa() : 0);
         telemetry.addData("aimPower", aimPower);
         telemetry.addLine("\n");
         return power;
