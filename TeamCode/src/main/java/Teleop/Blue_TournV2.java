@@ -184,10 +184,12 @@ public class Blue_TournV2 extends LinearOpMode {
                 }
 
                 if (close) {
+                    txOffset = 0;
                     targVel = -99.17*ta + 1334;
                     hoodPos = -0.033*ta + 0.25;
                 } else {
-                    targVel = -877.192982456*ta + 1830;
+                    txOffset = 11.666*ta - 5.833;
+                    targVel = -833.33*ta + 1803;
                     hoodPos = farHood;
                 }
             } catch (Exception e) {
