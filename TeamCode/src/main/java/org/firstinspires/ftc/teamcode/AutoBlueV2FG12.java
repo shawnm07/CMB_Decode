@@ -46,7 +46,6 @@ public class AutoBlueV2FG12 extends LinearOpMode {
     private DcMotor Intake;
     private CRServo SorterLeft;
     private CRServo SorterRight;
-    private Rev2mDistanceSensor DL;
     private Rev2mDistanceSensor DR;
 
     private Servo RHS; //RightHoodServo
@@ -81,9 +80,6 @@ public class AutoBlueV2FG12 extends LinearOpMode {
     long lastPressTime = 0;
     long debounceDelay = 200; // milliseconds, adjust as needed
 
-    public double getDistanceLeft() {
-        return DL.getDistance(DistanceUnit.CM);
-    }
 
     public double getDistanceRight() {
         return DR.getDistance(DistanceUnit.CM);
@@ -101,7 +97,7 @@ public class AutoBlueV2FG12 extends LinearOpMode {
     public double aimPower = 0;
     public double maxAimDelta = 0.05;
     public double desiredAimPower = 0;
-    double txOffset = -2.5;
+    double txOffset = 0;
     double lastAimTime = 0;
     double movePower;
     double minAim = 0.08;
@@ -127,7 +123,6 @@ public class AutoBlueV2FG12 extends LinearOpMode {
         RHS = hardwareMap.get(Servo.class, "RightHoodServo");
         LHS = hardwareMap.get(Servo.class, "LeftHoodServo");
         Indexer = hardwareMap.get(DcMotor.class, "Indexer");
-        DL = hardwareMap.get(Rev2mDistanceSensor.class, "DL");
         DR = hardwareMap.get(Rev2mDistanceSensor.class, "DR");
 
         FL.setDirection(DcMotor.Direction.REVERSE);

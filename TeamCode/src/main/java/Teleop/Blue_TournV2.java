@@ -78,6 +78,7 @@ public class Blue_TournV2 extends LinearOpMode {
     public double maxAimDelta = 0.05;
     public double desiredAimPower = 0;
     double txOffset = 0;
+    double txAdd = 2.5;
     double lastAimTime = 0;
     double movePower;
     double minAim = 0.08;
@@ -186,9 +187,9 @@ public class Blue_TournV2 extends LinearOpMode {
                 if (close) {
                     txOffset = 0;
                     targVel = -99.17*ta + 1334;
-                    hoodPos = -0.033*ta + 0.25;
+                    hoodPos = (-0.033*ta + 0.25);
                 } else {
-                    txOffset = -((11.666*ta) - 5.833);
+                    txOffset = -((11.666*ta) - 5.833)+txAdd;
                     targVel = -833.33*ta + 1803;
                     hoodPos = farHood;
                 }
