@@ -160,7 +160,7 @@ public class AutoBlueFar12GATE_2026 extends LinearOpMode {
         TrajectoryActionBuilder ShootPos2 = PickUpPos2.endTrajectory().fresh()
 //                .lineToY(-32, new TranslationalVelConstraint(85.0)) //38
 //                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(202), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
-                .strafeToLinearHeading(new Vector2d(-12, -11), Math.toRadians(-136), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
+                .strafeToLinearHeading(new Vector2d(-23, -15), Math.toRadians(-136), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
 
         TrajectoryActionBuilder PickUpPos3 = ShootPos2.endTrajectory().fresh()
 //                .splineToLinearHeading(new Pose2d(-23,-59.5, Math.toRadians(270)), Math.toRadians(270));
@@ -191,7 +191,7 @@ public class AutoBlueFar12GATE_2026 extends LinearOpMode {
 //                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
 
         TrajectoryActionBuilder End = ShootPos1.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(40, -16), Math.toRadians(90), new TranslationalVelConstraint(100.0));;
+                .strafeToLinearHeading(new Vector2d(40, -16), Math.toRadians(80), new TranslationalVelConstraint(100.0));;
 
 
         waitForStart();
