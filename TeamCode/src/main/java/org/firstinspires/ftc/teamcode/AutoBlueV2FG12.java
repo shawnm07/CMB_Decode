@@ -22,6 +22,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -55,7 +56,6 @@ public class AutoBlueV2FG12 extends LinearOpMode {
 
     double throttle;
     double fwpInc = 0.6;
-    double hoodPos = 0.36; //used to be 0.4
     double fwp = 0;
     boolean FlyWheelOn = true;
     boolean fwOn = true;
@@ -68,7 +68,13 @@ public class AutoBlueV2FG12 extends LinearOpMode {
     public double i = 0;
     public double d = 0;
     public double f = 13.5;
-    public double farVel = 1480; //used to be 1540
+    public long farVel = 1540; //used to be 1540
+    public long closeVel = 1220;
+    public long targVel;
+    double farHood = 0.45; //used to be 0.4
+    double closeHood = 0.36;
+
+
 
     boolean loaded = true; //used to be false
 
@@ -103,7 +109,7 @@ public class AutoBlueV2FG12 extends LinearOpMode {
     double lastTx;
     double txCurrent;
     double ta;
-    double targVel;
+
 
     @Override
     public void runOpMode() {
@@ -191,7 +197,7 @@ public class AutoBlueV2FG12 extends LinearOpMode {
         TrajectoryActionBuilder ShootPos2 = PickUpPos2.endTrajectory().fresh()
 //                .lineToY(-32, new TranslationalVelConstraint(85.0)) //38
 //                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(202), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
-                .strafeToLinearHeading(new Vector2d(-23, -15), Math.toRadians(-136), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
+                .strafeToLinearHeading(new Vector2d(-16, -16), Math.toRadians(-136), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
 
         TrajectoryActionBuilder PickUpPos3 = ShootPos2.endTrajectory().fresh()
 //                .splineToLinearHeading(new Pose2d(-23,-59.5, Math.toRadians(270)), Math.toRadians(270));
@@ -222,7 +228,7 @@ public class AutoBlueV2FG12 extends LinearOpMode {
 //                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
 
         TrajectoryActionBuilder End = ShootPos1.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(40, -16), Math.toRadians(80), new TranslationalVelConstraint(100.0));;
+                .strafeToLinearHeading(new Vector2d(40, -16), Math.toRadians(75), new TranslationalVelConstraint(100.0));;
 
 
         waitForStart();
@@ -250,6 +256,9 @@ public class AutoBlueV2FG12 extends LinearOpMode {
 
                         MovetoOpenGate.build(),
 
+                        SetFW(closeVel),
+                        SetHood(closeHood),
+
                         ShootPos2.build(), //CHANGED
 
                         intaketoShoot2026Off(),
@@ -266,8 +275,14 @@ public class AutoBlueV2FG12 extends LinearOpMode {
                         ShootPos3.build(),
 
                         intaketoShoot2026Off(),
-                        shootAll2026(),
+                        new ParallelAction(
+                                aimAction(1000),
+                                shootAll2026()
+                        ),
                         new SleepAction(1.0),
+
+                        SetFW(farVel),
+                        SetHood(farHood),
 
                         new ParallelAction(
                                 intaketoShoot2026(10000),
@@ -277,13 +292,17 @@ public class AutoBlueV2FG12 extends LinearOpMode {
                         ShootPos1.build(),
 
                         intaketoShoot2026Off(),
-                        shootAll2026(),
+                        new ParallelAction(
+                                aimAction(1000),
+                                shootAll2026()
+                        ),
                         new SleepAction(1.0),
                         End.build()
                 )
         );
         PoseStorage.currentPose = drive.localizer.getPose();
     }
+
 
     public Action flyWheelFar() {
         return new FlyWheelFar();
@@ -314,6 +333,9 @@ public class AutoBlueV2FG12 extends LinearOpMode {
     public Action SetFW(long speed) {
         return new SetFW(speed);
     }
+    public Action SetHood(double pos) {
+        return new SetHood(pos);
+    }
 
     class FlyWheelFar implements Action {
         // checks if the lift motor has been powered on
@@ -326,8 +348,8 @@ public class AutoBlueV2FG12 extends LinearOpMode {
             if (!initialized) {
                 FWL.setVelocity(farVel);
                 FWR.setVelocity(farVel);
-                RHS.setPosition(hoodPos); //RHS REVERSED
-                LHS.setPosition(1-hoodPos);
+                RHS.setPosition(farHood); //RHS REVERSED
+                LHS.setPosition(1-farHood);
                 initialized = true;
                 targVel = farVel;
             }
@@ -464,6 +486,22 @@ public class AutoBlueV2FG12 extends LinearOpMode {
                 FWL.setVelocity(speed);
                 FWR.setVelocity(speed);
                 targVel = speed;
+            }
+            return false;
+        }
+    }
+
+    class SetHood implements Action {
+        private boolean initialized = false;
+        private final double pos;
+
+        public SetHood(double pos) {this.pos = pos; }
+        
+        @Override
+        public boolean run(@NonNull TelemetryPacket packet) {
+            if (!initialized) {
+                RHS.setPosition(pos); //RHS REVERSED
+                LHS.setPosition(1-pos);
             }
             return false;
         }
