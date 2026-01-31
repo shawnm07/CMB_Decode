@@ -86,7 +86,7 @@ public class BlueFG12Aim extends LinearOpMode {
     public double aimPower = 0;
     public double maxAimDelta = 0.05;
     public double desiredAimPower = 0;
-    double txOffset = 0;
+    double txOffset = -2.5;
     double lastAimTime = 0;
     double movePower;
     double minAim = 0.08;
@@ -366,11 +366,12 @@ public class BlueFG12Aim extends LinearOpMode {
         public boolean run(@NonNull TelemetryPacket packet) {
             // powers on motor, if it is not on
             if (!initialized) {
+                initialized = true;
                 startTimeMs = System.currentTimeMillis();
             }
             setTurn(Aim());
             long elapsed = System.currentTimeMillis() - startTimeMs;
-            return (elapsed <= timeoutMs) || Math.abs(tx) > 1;
+            return (elapsed <= timeoutMs) && Math.abs(tx) > 1;
         }
 
     }
