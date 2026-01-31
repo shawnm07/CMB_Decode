@@ -33,7 +33,6 @@ public class Blue_TournV2 extends LinearOpMode {
     private DcMotor Intake;
     private CRServo SorterLeft;
     private CRServo SorterRight;
-    private Rev2mDistanceSensor DL;
     private Rev2mDistanceSensor DR;
 
     private Servo RHS; //RightHoodServo
@@ -94,9 +93,7 @@ public class Blue_TournV2 extends LinearOpMode {
 
     LLResult LLR;
 
-    public double getDistanceLeft() {
-        return DL.getDistance(DistanceUnit.CM);
-    }
+
 
     public double getDistanceRight() {
         return DR.getDistance(DistanceUnit.CM);
@@ -118,7 +115,6 @@ public class Blue_TournV2 extends LinearOpMode {
         RHS = hardwareMap.get(Servo.class, "RightHoodServo");
         LHS = hardwareMap.get(Servo.class, "LeftHoodServo");
         Indexer = hardwareMap.get(DcMotor.class, "Indexer");
-        DL = hardwareMap.get(Rev2mDistanceSensor.class, "DL");
         DR = hardwareMap.get(Rev2mDistanceSensor.class, "DR");
 
         FL.setDirection(DcMotor.Direction.REVERSE);
@@ -427,7 +423,6 @@ public class Blue_TournV2 extends LinearOpMode {
             telemetry.addData("Hood Pos", hoodPos);
             telemetry.addData("FWP INC!!!", fwpInc);
             telemetry.addData("FWP", fwp);
-            telemetry.addData("DL", DL.getDistance(DistanceUnit.CM));
             telemetry.addData("DR", DR.getDistance(DistanceUnit.CM));
             telemetry.addData("LOADED", loaded);
 
