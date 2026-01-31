@@ -186,7 +186,7 @@ public class AutoBlueFar12GATE_2026 extends LinearOpMode {
 //                .lineToY(-55, new TranslationalVelConstraint(85.0));
 
         TrajectoryActionBuilder ShootPos1 = PickUpPos1.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(200), new TranslationalVelConstraint(75.0)); //yused to be 202
+                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(200), new TranslationalVelConstraint(80.0)); //yused to be 202
 //                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
 
         TrajectoryActionBuilder End = ShootPos1.endTrajectory().fresh()
