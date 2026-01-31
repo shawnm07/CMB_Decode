@@ -374,7 +374,7 @@ public class AutoBlueFar12GATE_2026 extends LinearOpMode {
         private boolean initialized = false;
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
-            if (FWL.getVelocity() < (farVel-100)) {
+            if (FWL.getVelocity() < (farVel-50)) { //used to be 100
 
                 return true;
             }
