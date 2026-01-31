@@ -202,14 +202,13 @@ public class Blue_TournV2 extends LinearOpMode {
             }
 
 
-
             throttle = 0.35;
 
             if (gamepad1.left_bumper) {
                 throttle = 0.35;
             }
             if (gamepad1.right_bumper) {
-                throttle = 1;
+                throttle = 0.9; //used to be 1
             }
 
             if (gamepad1.x) {
