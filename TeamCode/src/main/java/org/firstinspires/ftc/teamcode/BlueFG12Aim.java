@@ -79,19 +79,25 @@ public class BlueFG12Aim extends LinearOpMode {
     boolean AimMode = false;
     double aimthresh = 1;
     double maxPower = 1;
-    double offset = 0.4;
-    double PowerMult = .26;
-    double root = 2.64;
+    double offset = .34;
+    double PowerMult = .34;
+    double MoveMult = 0.7;
+    double root = 5.37;
     public double aimPower = 0;
     public double maxAimDelta = 0.05;
     public double desiredAimPower = 0;
-    double txOffset = -2.5;
+    double txOffset = 0;
     double lastAimTime = 0;
-
-    boolean close = false;
+    double movePower;
+    double minAim = 0.08;
+//    double compensation = 0;
+//    double compM = 0.050;
+//    double compB = 0.1;
+//    double dtx = 0;
     double tx;
+    double lastTx;
+    double txCurrent;
     double ta;
-
     boolean loaded = true; //used to be false
 
     long lastPressTime = 0;
@@ -235,7 +241,7 @@ public class BlueFG12Aim extends LinearOpMode {
                         ),
                         //new SleepAction(1.0), //used to be 2.0
                         new ParallelAction(
-                                aimAction(),
+                                aimAction(1000),
                                 shootAll2026()
                         ),
 
@@ -254,7 +260,7 @@ public class BlueFG12Aim extends LinearOpMode {
 
                         intaketoShoot2026Off(),
                         new ParallelAction(
-                                aimAction(),
+                                aimAction(1000),
                                 shootAll2026()
                         ),
                         new SleepAction(1.0),
@@ -267,7 +273,7 @@ public class BlueFG12Aim extends LinearOpMode {
 
                         intaketoShoot2026Off(),
                         new ParallelAction(
-                                aimAction(),
+                                aimAction(1000),
                                 shootAll2026()
                         ),
                         new SleepAction(1.0),
@@ -282,7 +288,7 @@ public class BlueFG12Aim extends LinearOpMode {
 
                         intaketoShoot2026Off(),
                         new ParallelAction(
-                                aimAction(),
+                                aimAction(1000),
                                 shootAll2026()
                         ),
                         new SleepAction(1.0),
@@ -319,8 +325,8 @@ public class BlueFG12Aim extends LinearOpMode {
         return new IntaketoShoot2026Off();
     }
 
-    public Action aimAction() {
-        return new aimAction();
+    public Action aimAction(long timeoutMs) {
+        return new aimAction(timeoutMs);
     }
 
     class FlyWheelFar implements Action {
@@ -348,17 +354,23 @@ public class BlueFG12Aim extends LinearOpMode {
     class aimAction implements Action {
         // checks if the lift motor has been powered on
         private boolean initialized = false;
-        private double startTimeMs = 0;
-        private double timeoutMs;
+        private long startTimeMs = 0;
+        private long timeoutMs;
+
+        public aimAction(long timeoutMs) {
+            this.timeoutMs = timeoutMs;
+        }
 
         // actions are formatted via telemetry packets as below
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
             // powers on motor, if it is not on
             if (!initialized) {
-                setTurn(Aim());
+                startTimeMs = System.currentTimeMillis();
             }
-            return Math.abs(tx) > 2;
+            setTurn(Aim());
+            long elapsed = System.currentTimeMillis() - startTimeMs;
+            return (elapsed <= timeoutMs) || Math.abs(tx) > 1;
         }
 
     }
@@ -518,6 +530,7 @@ public class BlueFG12Aim extends LinearOpMode {
                 double txSign = Math.signum(txOf);
                 desiredAimPower = (PowerMult * shapedTx)-(txSign*offset);
                 desiredAimPower = Range.clip(desiredAimPower, -maxPower, maxPower);
+                if (Math.abs(desiredAimPower)<minAim) desiredAimPower = minAim*txSign;
 
                 aimPower += Range.clip(desiredAimPower - aimPower, -maxDelta, maxDelta);
                 power = desiredAimPower;
