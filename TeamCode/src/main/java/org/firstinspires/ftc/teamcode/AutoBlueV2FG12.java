@@ -97,7 +97,7 @@ public class AutoBlueV2FG12 extends LinearOpMode {
     public double aimPower = 0;
     public double maxAimDelta = 0.05;
     public double desiredAimPower = 0;
-    double txOffset = 0;
+    double txOffset = -2.5;
     double lastAimTime = 0;
     double movePower;
     double minAim = 0.08;
