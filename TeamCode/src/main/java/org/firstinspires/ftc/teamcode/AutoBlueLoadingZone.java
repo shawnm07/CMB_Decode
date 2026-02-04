@@ -200,8 +200,8 @@ public class AutoBlueLoadingZone extends LinearOpMode {
 //                .splineToLinearHeading(new Pose2d(29, -38, Math.toRadians(270)), Math.toRadians(270)) //x used to be 29.5
 //                .lineToY(-55, new TranslationalVelConstraint(85.0));
                 //new shoot 3rd from close
-                .strafeToLinearHeading(new Vector2d(29, -30), Math.toRadians(270)) //x used to be 29.5 y usedx to be -38
-                .strafeToLinearHeading(new Vector2d(29, -55), Math.toRadians(270));
+                .strafeToLinearHeading(new Vector2d(28, -30), Math.toRadians(270)) //x used to be 29.5 y usedx to be -38
+                .strafeToLinearHeading(new Vector2d(28, -55), Math.toRadians(270));
 //                .lineToY(-55, new TranslationalVelConstraint(85.0));
 
         TrajectoryActionBuilder ShootPos1 = PickUpPos1.endTrajectory().fresh()
@@ -210,7 +210,7 @@ public class AutoBlueLoadingZone extends LinearOpMode {
 
         TrajectoryActionBuilder PickUpLZ = ShootPos1.endTrajectory().fresh()
 //                .splineToLinearHeading(new Pose2d(-23,-59.5, Math.toRadians(270)), Math.toRadians(270));
-                .strafeToLinearHeading(new Vector2d(45.5,-71), Math.toRadians(-40))
+                .strafeToLinearHeading(new Vector2d(40,-71), Math.toRadians(-45)) //used to be -40 is radians
                 .strafeToConstantHeading(new Vector2d(70,-71));
 
         TrajectoryActionBuilder ShootPosLZ = PickUpLZ.endTrajectory().fresh()
@@ -265,9 +265,9 @@ public class AutoBlueLoadingZone extends LinearOpMode {
 
                         new ParallelAction(
                                 intaketoShoot2026(10000),
-                                PickUpPos2.build()
+                                PickUpPos1.build()
                         ),
-                        ShootPos2.build(),
+                        ShootPos1.build(),
 
                         intaketoShoot2026Off(),
                         new ParallelAction(
