@@ -178,7 +178,7 @@ public class AutoBlueV2FG12 extends LinearOpMode {
 
         TrajectoryActionBuilder MovetoShoot = drive.actionBuilder(initialPose)
                 .strafeToConstantHeading(new Vector2d(58, -16))
-                .turnTo(Math.toRadians(202)); //used to be 202, 201
+                .turnTo(Math.toRadians(204)); //used to be 202, 201
 
         TrajectoryActionBuilder PickUpPos2 = MovetoShoot.endTrajectory().fresh()
 //                .splineToLinearHeading(new Pose2d(2,-55, Math.toRadians(270)), Math.toRadians(270)); //x used to be 4
@@ -219,11 +219,11 @@ public class AutoBlueV2FG12 extends LinearOpMode {
 //                .lineToY(-55, new TranslationalVelConstraint(85.0));
 
         TrajectoryActionBuilder ShootPos1 = PickUpPos1.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(200), new TranslationalVelConstraint(80.0)); //yused to be 202
+                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(199), new TranslationalVelConstraint(80.0)); //yused to be 200
 //                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
 
         TrajectoryActionBuilder End = ShootPos1.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(40, -16), Math.toRadians(75), new TranslationalVelConstraint(100.0));;
+                .strafeToLinearHeading(new Vector2d(30, -20), Math.toRadians(285), new TranslationalVelConstraint(100.0));;
 
 
         waitForStart();
@@ -235,7 +235,7 @@ public class AutoBlueV2FG12 extends LinearOpMode {
                                 flyWheelFar(),
                                 MovetoShoot.build()
                         ),
-                        //new SleepAction(1.0), //used to be 2.0
+                        new SleepAction(0.5), //used to be 2.0
                         new ParallelAction(
                                 aimAction(1000),
                                 shootAll2026()
