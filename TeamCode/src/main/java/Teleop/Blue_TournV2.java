@@ -78,7 +78,7 @@ public class Blue_TournV2 extends LinearOpMode {
     public double maxAimDelta = 0.05;
     public double desiredAimPower = 0;
     double txOffset = 0;
-    double txAdd = 2.5;
+    double txAdd = 0;
     double lastAimTime = 0;
     double movePower;
     double minAim = 0.08;

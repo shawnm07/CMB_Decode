@@ -176,25 +176,25 @@ public class AutoRedV2FG12 extends LinearOpMode {
         MecanumDrive drive = new MecanumDrive(hardwareMap, initialPose);
 
         TrajectoryActionBuilder MovetoShoot = drive.actionBuilder(initialPose)
-                .strafeToConstantHeading(new Vector2d(58, 16))
+                .strafeToConstantHeading(new Vector2d(58, 16), new TranslationalVelConstraint(100))
                 .turnTo(Math.toRadians(160)); //used to be 202, 201
 
         TrajectoryActionBuilder PickUpPos2 = MovetoShoot.endTrajectory().fresh()
 //                .splineToLinearHeading(new Pose2d(2,-55, Math.toRadians(270)), Math.toRadians(270)); //x used to be 4
 ////                .lineToY(-55, new TranslationalVelConstraint(85.0)); //38
                 .splineToLinearHeading(new Pose2d(17,23, Math.toRadians(90)), Math.toRadians(90), new TranslationalVelConstraint(75)) //x used to be 4
-                .lineToY(60, new TranslationalVelConstraint(85.0)); // 25 35
+                .lineToY(56, new TranslationalVelConstraint(100)); // 25 35
 
         TrajectoryActionBuilder MovetoOpenGate = PickUpPos2.endTrajectory().fresh()
-                .strafeToConstantHeading(new Vector2d(17,40))
-                .strafeToConstantHeading(new Vector2d(12, 49))
-                .lineToY(30, new TranslationalVelConstraint(85));
+                .strafeToConstantHeading(new Vector2d(17,40), new TranslationalVelConstraint(85))
+                .strafeToConstantHeading(new Vector2d(12, 49), new TranslationalVelConstraint(85));
         //5,61
 
         TrajectoryActionBuilder ShootPos2 = PickUpPos2.endTrajectory().fresh()
+                .lineToY(30, new TranslationalVelConstraint(90))
 //                .lineToY(-32, new TranslationalVelConstraint(85.0)) //38
 //                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(202), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
-                .strafeToLinearHeading(new Vector2d(-7, 12), Math.toRadians(137), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
+                .strafeToLinearHeading(new Vector2d(-15, 15), Math.toRadians(137), new TranslationalVelConstraint(90.0)) ;//used to be 202 //used to be 215 now its 2
         //-10,12,136
         TrajectoryActionBuilder PickUpPos3 = ShootPos2.endTrajectory().fresh()
 //                .splineToLinearHeading(new Pose2d(-23,-59.5, Math.toRadians(270)), Math.toRadians(270));
@@ -254,11 +254,9 @@ public class AutoRedV2FG12 extends LinearOpMode {
 
                         MovetoOpenGate.build(),
 
+                        ShootPos2.build(), //CHANGED
                         SetFW(closeVel),
                         SetHood(closeHood),
-
-                        ShootPos2.build(), //CHANGED
-
                         intaketoShoot2026Off(),
                         new ParallelAction(
                                 aimAction(1000),
