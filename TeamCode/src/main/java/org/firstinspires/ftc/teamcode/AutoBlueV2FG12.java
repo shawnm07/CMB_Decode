@@ -219,7 +219,7 @@ public class AutoBlueV2FG12 extends LinearOpMode {
 //                .lineToY(-55, new TranslationalVelConstraint(85.0));
 
         TrajectoryActionBuilder ShootPos1 = PickUpPos1.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(199), new TranslationalVelConstraint(80.0)); //yused to be 200
+                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(195), new TranslationalVelConstraint(80.0)); //yused to be 200
 //                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
 
         TrajectoryActionBuilder End = ShootPos1.endTrajectory().fresh()

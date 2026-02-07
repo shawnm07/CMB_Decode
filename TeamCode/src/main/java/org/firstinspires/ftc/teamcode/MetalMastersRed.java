@@ -298,11 +298,7 @@ public class MetalMastersRed extends LinearOpMode {
 
                         new ParallelAction(
                                 intaketoShoot2026(10000),
-                                new TimeoutAction(
-                                        LoadingZone1.build(),
-                                        2,                // <-- timeout seconds (tune this)
-                                        () -> Stop(true)    // <-- stop drivetrain if we bail early
-                                )
+                                LoadingZone1.build()
                         ),
 
                         Wiggle(),
@@ -323,11 +319,7 @@ public class MetalMastersRed extends LinearOpMode {
 
                         new ParallelAction(
                                 intaketoShoot2026(10000),
-                                new TimeoutAction(
-                                        LoadingZone2.build(),
-                                        2,                // <-- timeout seconds (tune this)
-                                        () -> Stop(true)    // <-- stop drivetrain if we bail early
-                                )
+                                LoadingZone2.build()
                         ),
 
                         Wiggle(),
@@ -691,43 +683,5 @@ public class MetalMastersRed extends LinearOpMode {
         FR.setPower(-pwr);
         BR.setPower(-pwr);
     }
-
-
-    // Runs `inner` until it finishes OR time runs out.
-// If it times out, it runs `onTimeout` (optional) and ends (returns false).
-    class TimeoutAction implements Action {
-        private final Action inner;
-        private final double timeoutSec;
-        private final Runnable onTimeout;
-
-        private boolean initialized = false;
-        private double startSec = 0;
-
-        TimeoutAction(Action inner, double timeoutSec, Runnable onTimeout) {
-            this.inner = inner;
-            this.timeoutSec = timeoutSec;
-            this.onTimeout = onTimeout;
-        }
-
-        @Override
-        public boolean run(@NonNull TelemetryPacket packet) {
-            if (!initialized) {
-                startSec = System.nanoTime() * 1e-9;
-                initialized = true;
-            }
-
-            double elapsed = (System.nanoTime() * 1e-9) - startSec;
-            packet.put("timeout_elapsed_s", elapsed);
-            packet.put("timeout_limit_s", timeoutSec);
-
-            if (elapsed >= timeoutSec) {
-                if (onTimeout != null) onTimeout.run();
-                return false; // end the action => SequentialAction moves on
-            }
-
-            return inner.run(packet); // keep running trajectory until it finishes
-        }
-    }
-
 
 }
