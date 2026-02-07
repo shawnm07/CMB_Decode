@@ -72,6 +72,7 @@ public class AutoBlueLoadingZone extends LinearOpMode {
     double farHood = 0.45; //used to be 0.4
     double closeHood = 0.36;
 
+    double fs = 0.3;
 
 
     boolean loaded = true; //used to be false
@@ -105,6 +106,7 @@ public class AutoBlueLoadingZone extends LinearOpMode {
     double txCurrent;
     double ta;
 
+    boolean reverse = false;
 
     @Override
     public void runOpMode() {
@@ -176,7 +178,7 @@ public class AutoBlueLoadingZone extends LinearOpMode {
         MecanumDrive drive = new MecanumDrive(hardwareMap, initialPose);
 
         TrajectoryActionBuilder MovetoShoot = drive.actionBuilder(initialPose)
-                .strafeToConstantHeading(new Vector2d(58, -16))
+                .strafeToConstantHeading(new Vector2d(58, -16), new TranslationalVelConstraint(90))
                 .turnTo(Math.toRadians(204)); //used to be 202, 201
 
         TrajectoryActionBuilder PickUpPos2 = MovetoShoot.endTrajectory().fresh()
@@ -186,11 +188,11 @@ public class AutoBlueLoadingZone extends LinearOpMode {
                 .lineToY(-55, new TranslationalVelConstraint(85.0));
 
         TrajectoryActionBuilder MovetoOpenGate = PickUpPos2.endTrajectory().fresh()
-                .strafeToConstantHeading(new Vector2d(-2, -61));
+                .strafeToConstantHeading(new Vector2d(-2, -61), new TranslationalVelConstraint(90));
 
         TrajectoryActionBuilder ShootPos2 = PickUpPos2.endTrajectory().fresh()
                 .lineToY(-32, new TranslationalVelConstraint(85.0)) //38
-                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(202), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
+                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(202), new TranslationalVelConstraint(85.0)) ;//used to be 202 //used to be 215 now its 2
 //                .strafeToLinearHeading(new Vector2d(-16, -16), Math.toRadians(-136), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
 
         TrajectoryActionBuilder PickUpPos1 = ShootPos2.endTrajectory().fresh()
@@ -200,22 +202,22 @@ public class AutoBlueLoadingZone extends LinearOpMode {
 //                .splineToLinearHeading(new Pose2d(29, -38, Math.toRadians(270)), Math.toRadians(270)) //x used to be 29.5
 //                .lineToY(-55, new TranslationalVelConstraint(85.0));
                 //new shoot 3rd from close
-                .strafeToLinearHeading(new Vector2d(28, -30), Math.toRadians(270)) //x used to be 29.5 y usedx to be -38
-                .strafeToLinearHeading(new Vector2d(28, -55), Math.toRadians(270));
+                .strafeToLinearHeading(new Vector2d(28, -30), Math.toRadians(270), new TranslationalVelConstraint(85)) //x used to be 29.5 y usedx to be -38
+                .strafeToLinearHeading(new Vector2d(28, -55), Math.toRadians(270), new TranslationalVelConstraint(85));
 //                .lineToY(-55, new TranslationalVelConstraint(85.0));
 
         TrajectoryActionBuilder ShootPos1 = PickUpPos1.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(199), new TranslationalVelConstraint(80.0)); //yused to be 200
+                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(199), new TranslationalVelConstraint(85.0)); //yused to be 200
 //                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
 
         TrajectoryActionBuilder PickUpLZ = ShootPos1.endTrajectory().fresh()
 //                .splineToLinearHeading(new Pose2d(-23,-59.5, Math.toRadians(270)), Math.toRadians(270));
-                .strafeToLinearHeading(new Vector2d(40,-71), Math.toRadians(-45)) //used to be -40 is radians
+                .strafeToLinearHeading(new Vector2d(40,-71), Math.toRadians(-45), new TranslationalVelConstraint(90)) //used to be -40 is radians
                 .strafeToConstantHeading(new Vector2d(70,-71));
 
         TrajectoryActionBuilder ShootPosLZ = PickUpLZ.endTrajectory().fresh()
                 //far
-                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(215), new TranslationalVelConstraint(75.0)) //y used to be -16
+                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(215), new TranslationalVelConstraint(85.0)) //y used to be -16
                 .turnTo(Math.toRadians(201)); //used to be 202
                 //close
                 //angle used to be 215
@@ -240,9 +242,8 @@ public class AutoBlueLoadingZone extends LinearOpMode {
                                 aimAction(1000),
                                 shootAll2026()
                         ),
-                        new SleepAction(1.0),
+                        new SleepAction(0.75),
                         shootAll2026Off(),
-                        new SleepAction(1.0),
 
                         new ParallelAction(
                                 intaketoShoot2026(10000),
@@ -251,17 +252,31 @@ public class AutoBlueLoadingZone extends LinearOpMode {
 
                         MovetoOpenGate.build(),
 
-//                        SetFW(closeVel),
-//                        SetHood(closeHood),
-
                         ShootPos2.build(), //CHANGED
-
+                        //SetFW(closeVel),
+                        //SetHood(closeHood),
                         intaketoShoot2026Off(),
                         new ParallelAction(
                                 aimAction(1000),
                                 shootAll2026()
                         ),
                         new SleepAction(1.0),
+
+//                        new ParallelAction(
+//                                intaketoShoot2026(10000),
+//                                PickUpPos3.build()
+//                        ),
+//                        ShootPos3.build(),
+//
+//                        intaketoShoot2026Off(),
+//                        new ParallelAction(
+//                                aimAction(1000),
+//                                shootAll2026()
+//                        ),
+//                        new SleepAction(1.0),
+//
+//                        SetFW(farVel),
+//                        SetHood(farHood),
 
                         new ParallelAction(
                                 intaketoShoot2026(10000),
@@ -276,14 +291,12 @@ public class AutoBlueLoadingZone extends LinearOpMode {
                         ),
                         new SleepAction(1.0),
 
-//                        SetFW(farVel),
-//                        SetHood(farHood),
-
                         new ParallelAction(
                                 intaketoShoot2026(10000),
                                 PickUpLZ.build()
                         ),
-
+                        Wiggle(),
+                        pushForward(),
                         ShootPosLZ.build(),
 
                         intaketoShoot2026Off(),
@@ -292,6 +305,7 @@ public class AutoBlueLoadingZone extends LinearOpMode {
                                 shootAll2026()
                         ),
                         new SleepAction(1.0),
+
                         End.build()
                 )
         );
@@ -332,6 +346,8 @@ public class AutoBlueLoadingZone extends LinearOpMode {
         return new SetHood(pos);
     }
 
+    public Action Wiggle(){ return new Wiggle();}
+    public Action pushForward() {return new pushForward();}
     class FlyWheelFar implements Action {
         // checks if the lift motor has been powered on
         private boolean initialized = false;
@@ -401,6 +417,7 @@ public class AutoBlueLoadingZone extends LinearOpMode {
 
             if (DR.getDistance(DistanceUnit.CM) < STOP_DIST_CM || elapsed >= timeoutMs) {
                 Indexer.setPower(0);
+                loaded = true;
                 return false;
             }
             return true;
@@ -435,7 +452,7 @@ public class AutoBlueLoadingZone extends LinearOpMode {
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
             if (FWL.getVelocity() < Math.abs(targVel-50)) { //used to be 100
-
+                loaded = false;
                 return true;
             }
             // powers on motor, if it is not on
@@ -491,7 +508,7 @@ public class AutoBlueLoadingZone extends LinearOpMode {
         private final double pos;
 
         public SetHood(double pos) {this.pos = pos; }
-        
+
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
             if (!initialized) {
@@ -525,6 +542,44 @@ public class AutoBlueLoadingZone extends LinearOpMode {
             return (elapsed <= timeoutMs) && Math.abs(tx) > 1;
         }
 
+    }
+
+    class Wiggle implements Action {
+        // checks if the lift motor has been powered on
+        private boolean initialized = false;
+
+        double turnSpeed = 0.5;
+
+        // actions are formatted via telemetry packets as below
+        @Override
+        public boolean run(@NonNull TelemetryPacket packet) {
+            // powers on motor, if it is not on
+            if (!initialized) {
+                setTurnF(reverse ? -turnSpeed:turnSpeed);
+                reverse = !reverse;
+                sleep(150);
+            }
+            if (loaded) setTurn(0);
+            return !loaded;
+        }
+
+    }
+
+    class pushForward implements Action {
+        private boolean initialized = false;
+        double fPwr = 0.6;
+        @Override
+        public boolean run(@NonNull TelemetryPacket packet) {
+            // powers on motor, if it is not on
+            if (!initialized) {
+                FL.setPower(fPwr);
+                BL.setPower(fPwr);
+                FR.setPower(fPwr);
+                BR.setPower(fPwr);
+                sleep(150);
+            }
+            return false;
+        }
     }
 
     public double Aim() {
@@ -563,6 +618,7 @@ public class AutoBlueLoadingZone extends LinearOpMode {
         telemetry.addData("ta", llr != null ? llr.getTa() : 0);
         telemetry.addData("aimPower", aimPower);
         telemetry.addLine("\n");
+        telemetry.addData("LOADED", loaded);
 
 
         return power;
@@ -580,5 +636,10 @@ public class AutoBlueLoadingZone extends LinearOpMode {
         BR.setPower(-pwr);
     }
 
-
+    private void setTurnF(double pwr) {
+        FL.setPower(pwr+fs);
+        BL.setPower(pwr+fs);
+        FR.setPower(-pwr+fs);
+        BR.setPower(-pwr+fs);
+    }
 }
