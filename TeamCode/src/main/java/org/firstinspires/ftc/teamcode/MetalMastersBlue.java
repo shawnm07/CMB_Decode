@@ -263,12 +263,13 @@ public class MetalMastersBlue extends LinearOpMode {
                                 flyWheelFar(),
                                 MovetoShoot.build()
                         ),
-                        new SleepAction(0.5), //used to be 2.0
+                        aimAction(250),
+                        new SleepAction(0.35), //used to be 2.0
                         new ParallelAction(
                                 aimAction(1000),
                                 shootAll2026()
                         ),
-                        new SleepAction(.75),
+                        new SleepAction(.5),
 
                         SetFW(farVel),
                         SetHood(farHood),
@@ -284,6 +285,7 @@ public class MetalMastersBlue extends LinearOpMode {
                         ShootPos1.build(), //CHANGED
 
                         intaketoShoot2026Off(),
+                        aimAction(500),
                         new ParallelAction(
                                 aimAction(1000),
                                 shootAll2026()
@@ -295,32 +297,44 @@ public class MetalMastersBlue extends LinearOpMode {
 
                         new ParallelAction(
                                 intaketoShoot2026(10000),
-                                LoadingZone1.build()
+                                new TimeoutAction(
+                                        LoadingZone1.build(),
+                                        2,                // <-- timeout seconds (tune this)
+                                        () -> Stop(true)    // <-- stop drivetrain if we bail early
+                                )
                         ),
+
                         Wiggle(),
                         pushForward(),
                         ShootPos2.build(),
 
                         intaketoShoot2026Off(),
+                        aimAction(500),
                         new ParallelAction(
                                 aimAction(1000),
                                 new SleepAction(0.25),
                                 shootAll2026()
                         ),
-                        new SleepAction(0.75),
+                        new SleepAction(.75),
 
                         SetFW(farVel),
                         SetHood(farHood),
 
                         new ParallelAction(
                                 intaketoShoot2026(10000),
-                                LoadingZone2.build()
+                                new TimeoutAction(
+                                        LoadingZone2.build(),
+                                        2,                // <-- timeout seconds (tune this)
+                                        () -> Stop(true)    // <-- stop drivetrain if we bail early
+                                )
                         ),
+
                         Wiggle(),
                         pushForward(),
                         ShootPos3.build(),
 
                         intaketoShoot2026Off(),
+                        aimAction(500),
                         new ParallelAction(
                                 aimAction(1000),
                                 new SleepAction(0.25),
@@ -549,7 +563,7 @@ public class MetalMastersBlue extends LinearOpMode {
         private final double pos;
 
         public SetHood(double pos) {this.pos = pos; }
-        
+
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
             if (!initialized) {
@@ -617,7 +631,7 @@ public class MetalMastersBlue extends LinearOpMode {
                 BL.setPower(fPwr);
                 FR.setPower(fPwr);
                 BR.setPower(fPwr);
-                sleep(500);
+                sleep(250);
             }
             return false;
         }
@@ -675,6 +689,43 @@ public class MetalMastersBlue extends LinearOpMode {
         BL.setPower(pwr);
         FR.setPower(-pwr);
         BR.setPower(-pwr);
+    }
+
+
+    // Runs `inner` until it finishes OR time runs out.
+// If it times out, it runs `onTimeout` (optional) and ends (returns false).
+    class TimeoutAction implements Action {
+        private final Action inner;
+        private final double timeoutSec;
+        private final Runnable onTimeout;
+
+        private boolean initialized = false;
+        private double startSec = 0;
+
+        TimeoutAction(Action inner, double timeoutSec, Runnable onTimeout) {
+            this.inner = inner;
+            this.timeoutSec = timeoutSec;
+            this.onTimeout = onTimeout;
+        }
+
+        @Override
+        public boolean run(@NonNull TelemetryPacket packet) {
+            if (!initialized) {
+                startSec = System.nanoTime() * 1e-9;
+                initialized = true;
+            }
+
+            double elapsed = (System.nanoTime() * 1e-9) - startSec;
+            packet.put("timeout_elapsed_s", elapsed);
+            packet.put("timeout_limit_s", timeoutSec);
+
+            if (elapsed >= timeoutSec) {
+                if (onTimeout != null) onTimeout.run();
+                return false; // end the action => SequentialAction moves on
+            }
+
+            return inner.run(packet); // keep running trajectory until it finishes
+        }
     }
 
 

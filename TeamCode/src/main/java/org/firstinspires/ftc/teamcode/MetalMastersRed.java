@@ -300,7 +300,7 @@ public class MetalMastersRed extends LinearOpMode {
                                 intaketoShoot2026(10000),
                                 new TimeoutAction(
                                         LoadingZone1.build(),
-                                        2.5,                // <-- timeout seconds (tune this)
+                                        2,                // <-- timeout seconds (tune this)
                                         () -> Stop(true)    // <-- stop drivetrain if we bail early
                                 )
                         ),
@@ -325,7 +325,7 @@ public class MetalMastersRed extends LinearOpMode {
                                 intaketoShoot2026(10000),
                                 new TimeoutAction(
                                         LoadingZone2.build(),
-                                        2.5,                // <-- timeout seconds (tune this)
+                                        2,                // <-- timeout seconds (tune this)
                                         () -> Stop(true)    // <-- stop drivetrain if we bail early
                                 )
                         ),
