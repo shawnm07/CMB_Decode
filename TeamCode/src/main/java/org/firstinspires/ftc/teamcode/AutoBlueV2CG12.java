@@ -96,7 +96,7 @@ public class AutoBlueV2CG12 extends LinearOpMode {
     public double aimPower = 0;
     public double maxAimDelta = 0.05;
     public double desiredAimPower = 0;
-    double txOffset = 2.5;
+    double txOffset = 6.5;
     double lastAimTime = 0;
     double movePower;
     double minAim = 0.08;
@@ -201,12 +201,12 @@ public class AutoBlueV2CG12 extends LinearOpMode {
 //                .splineToLinearHeading(new Pose2d(29, -38, Math.toRadians(270)), Math.toRadians(270)) //x used to be 29.5
 //                .lineToY(-55, new TranslationalVelConstraint(85.0));
                 //new shoot 3rd from close
-                .strafeToLinearHeading(new Vector2d(29, -30), Math.toRadians(270)) //x used to be 29.5 y usedx to be -38
+                .strafeToLinearHeading(new Vector2d(29, -27), Math.toRadians(270)) //x used to be 29.5 y usedx to be -38
                 .strafeToLinearHeading(new Vector2d(29, -55), Math.toRadians(270));
 //                .lineToY(-55, new TranslationalVelConstraint(85.0));
 
         TrajectoryActionBuilder ShootPos1 = PickUpPos1.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(-22, -14), Math.toRadians(-132), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
+                .strafeToLinearHeading(new Vector2d(-22, -13), Math.toRadians(-132), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
 
         TrajectoryActionBuilder PickUpPos3 = ShootPos1.endTrajectory().fresh()
 //                .splineToLinearHeading(new Pose2d(-23,-59.5, Math.toRadians(270)), Math.toRadians(270));
