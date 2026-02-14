@@ -183,20 +183,20 @@ public class AutoBlueV2FG12 extends LinearOpMode {
         TrajectoryActionBuilder PickUpPos2 = MovetoShoot.endTrajectory().fresh()
 //                .splineToLinearHeading(new Pose2d(2,-55, Math.toRadians(270)), Math.toRadians(270)); //x used to be 4
 ////                .lineToY(-55, new TranslationalVelConstraint(85.0)); //38
-                .splineToLinearHeading(new Pose2d(5,-38, Math.toRadians(270)), Math.toRadians(270)) //x used to be 4
+                .splineToLinearHeading(new Pose2d(4,-38, Math.toRadians(270)), Math.toRadians(270)) //x used to be 4
                 .lineToY(-55, new TranslationalVelConstraint(85.0));
 
         TrajectoryActionBuilder MovetoOpenGate = PickUpPos2.endTrajectory().fresh()
-                .strafeToConstantHeading(new Vector2d(-2, -61));
+                .strafeToConstantHeading(new Vector2d(-2, -61), new TranslationalVelConstraint(85));
 
-        TrajectoryActionBuilder ShootPos2 = PickUpPos2.endTrajectory().fresh()
+        TrajectoryActionBuilder ShootPos2 = MovetoOpenGate.endTrajectory().fresh()
 //                .lineToY(-32, new TranslationalVelConstraint(85.0)) //38
 //                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(202), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
-                .strafeToLinearHeading(new Vector2d(-16, -16), Math.toRadians(-136), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
+                .strafeToLinearHeading(new Vector2d(-13, -13), Math.toRadians(-136), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
 
         TrajectoryActionBuilder PickUpPos3 = ShootPos2.endTrajectory().fresh()
 //                .splineToLinearHeading(new Pose2d(-23,-59.5, Math.toRadians(270)), Math.toRadians(270));
-                .strafeToLinearHeading(new Vector2d(-23,-59.5), Math.toRadians(270));
+                .strafeToLinearHeading(new Vector2d(-20,-59.5), Math.toRadians(270));
 
         TrajectoryActionBuilder ShootPos3 = PickUpPos3.endTrajectory().fresh()
                 //far
@@ -240,9 +240,8 @@ public class AutoBlueV2FG12 extends LinearOpMode {
                                 aimAction(1000),
                                 shootAll2026()
                         ),
-                        new SleepAction(1.0),
+                        new SleepAction(0.75),
                         shootAll2026Off(),
-                        new SleepAction(1.0),
 
                         new ParallelAction(
                                 intaketoShoot2026(10000),
@@ -261,7 +260,7 @@ public class AutoBlueV2FG12 extends LinearOpMode {
                                 aimAction(1000),
                                 shootAll2026()
                         ),
-                        new SleepAction(1.0),
+                        new SleepAction(0.75),
 
                         new ParallelAction(
                                 intaketoShoot2026(10000),
@@ -274,7 +273,7 @@ public class AutoBlueV2FG12 extends LinearOpMode {
                                 aimAction(1000),
                                 shootAll2026()
                         ),
-                        new SleepAction(1.0),
+                        new SleepAction(0.75),
 
                         SetFW(farVel),
                         SetHood(farHood),
@@ -291,7 +290,7 @@ public class AutoBlueV2FG12 extends LinearOpMode {
                                 aimAction(1000),
                                 shootAll2026()
                         ),
-                        new SleepAction(1.0),
+                        new SleepAction(0.75),
                         End.build()
                 )
         );

@@ -226,15 +226,15 @@ public class MetalMastersBlue extends LinearOpMode {
 //                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
         //58,16
         TrajectoryActionBuilder LoadingZone1 = ShootPos1.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(42.5, -65.5), Math.toRadians(310), new TranslationalVelConstraint(80.0)) //yused to be 200
-                .strafeToLinearHeading(new Vector2d(54.5, -69), Math.toRadians(315), new TranslationalVelConstraint(40.0)); //yused to be 20
+                .strafeToLinearHeading(new Vector2d(40, -65.5), Math.toRadians(310), new TranslationalVelConstraint(80.0)); //yused to be 200
+//                .strafeToLinearHeading(new Vector2d(54.5, -69), Math.toRadians(315), new TranslationalVelConstraint(40.0)); //yused to be 20
 
         TrajectoryActionBuilder ShootPos2 = LoadingZone1.endTrajectory().fresh()
                 .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(190), new TranslationalVelConstraint(80.0)); //yused to be 200
 //                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
 
         TrajectoryActionBuilder LoadingZone2 = ShootPos2.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(42.5, -65.5), Math.toRadians(310), new TranslationalVelConstraint(80.0)) //yused to be 200
+                .strafeToLinearHeading(new Vector2d(15, -65.5), Math.toRadians(310), new TranslationalVelConstraint(80.0)) //yused to be 200
                 .strafeToLinearHeading(new Vector2d(54.5, -69), Math.toRadians(315), new TranslationalVelConstraint(40.0)); //yused to be 200
 
         TrajectoryActionBuilder ShootPos3 = LoadingZone2.endTrajectory().fresh()
@@ -243,14 +243,14 @@ public class MetalMastersBlue extends LinearOpMode {
 //                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
 
         TrajectoryActionBuilder LoadingZone3 = ShootPos3.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(42.5, -65.5), Math.toRadians(310), new TranslationalVelConstraint(80.0)) //yused to be 200
+                .strafeToLinearHeading(new Vector2d(15, -65.5), Math.toRadians(310), new TranslationalVelConstraint(80.0)) //yused to be 200
                 .strafeToLinearHeading(new Vector2d(54.5, -69), Math.toRadians(315), new TranslationalVelConstraint(40.0)); //yused to be 200
 
         TrajectoryActionBuilder ShootPos4 = LoadingZone3.endTrajectory().fresh()
                 .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(190), new TranslationalVelConstraint(80.0)); //yused to be 200
 //                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
 
-        TrajectoryActionBuilder End = ShootPos1.endTrajectory().fresh()
+        TrajectoryActionBuilder End = ShootPos4.endTrajectory().fresh()
                 .strafeToLinearHeading(new Vector2d(40, -40), Math.toRadians(-90), new TranslationalVelConstraint(100.0));;
         //30,20,90
 
@@ -263,28 +263,25 @@ public class MetalMastersBlue extends LinearOpMode {
                                 flyWheelFar(),
                                 MovetoShoot.build()
                         ),
-                        aimAction(250),
-                        new SleepAction(0.35), //used to be 2.0
+//                        aimAction(250),
+                        new SleepAction(0.3), //used to be 2.0
                         new ParallelAction(
                                 aimAction(1000),
                                 shootAll2026()
                         ),
-                        new SleepAction(.5),
-
-                        SetFW(farVel),
-                        SetHood(farHood),
+                        new SleepAction(.75),
 
                         shootAll2026Off(),
                         //new SleepAction(1.0),
 
                         new ParallelAction(
-                                intaketoShoot2026(10000),
+                                intaketoShoot2026(5000),
                                 PickUpPos1.build() //CHANGED
                         ),
 
                         ShootPos1.build(), //CHANGED
 
-                        intaketoShoot2026Off(),
+                        //intaketoShoot2026Off(),
                         aimAction(500),
                         new ParallelAction(
                                 aimAction(1000),
@@ -296,15 +293,18 @@ public class MetalMastersBlue extends LinearOpMode {
                         SetHood(farHood),
 
                         new ParallelAction(
-                                intaketoShoot2026(10000),
+                                intakeOn(),
                                 LoadingZone1.build()
                         ),
+                        new ParallelAction(
+                                intaketoShoot2026(3000),
+                                Wiggle()
+                        ),
 
-                        Wiggle(),
                         pushForward(),
                         ShootPos2.build(),
 
-                        intaketoShoot2026Off(),
+                        //intaketoShoot2026Off(),
                         aimAction(500),
                         new ParallelAction(
                                 aimAction(1000),
@@ -325,7 +325,7 @@ public class MetalMastersBlue extends LinearOpMode {
                         pushForward(),
                         ShootPos3.build(),
 
-                        intaketoShoot2026Off(),
+                        //intaketoShoot2026Off(),
                         aimAction(500),
                         new ParallelAction(
                                 aimAction(1000),
@@ -333,24 +333,24 @@ public class MetalMastersBlue extends LinearOpMode {
                                 shootAll2026()
                         ),
                         new SleepAction(0.75),
-//
-//                        SetFW(farVel),
-//                        SetHood(farHood),
-//
-//                        new ParallelAction(
-//                                intaketoShoot2026(10000),
-//                                LoadingZone3.build()
-//                        ),
-//                        Wiggle(),
-//                        pushForward(),
-//                        ShootPos4.build(),
-//
-//                        intaketoShoot2026Off(),
-//                        new ParallelAction(
-//                                aimAction(1000),
-//                                shootAll2026()
-//                        ),
-//                        new SleepAction(1.0),
+
+                        SetFW(farVel), //
+                        SetHood(farHood),
+
+                        new ParallelAction(
+                                intaketoShoot2026(10000),
+                                LoadingZone3.build()
+                        ),
+                        Wiggle(),
+                        pushForward(),
+                        ShootPos4.build(),
+
+                        intaketoShoot2026Off(),
+                        new ParallelAction(
+                                aimAction(1000),
+                                shootAll2026()
+                        ), //
+                        new SleepAction(1.0),
 
                         End.build()
                 )
@@ -394,6 +394,7 @@ public class MetalMastersBlue extends LinearOpMode {
 
     public Action Wiggle(){ return new Wiggle();}
     public Action pushForward() {return new pushForward();}
+    public Action intakeOn() {return new intakeOn();}
 
     class FlyWheelFar implements Action {
         // checks if the lift motor has been powered on
@@ -596,13 +597,14 @@ public class MetalMastersBlue extends LinearOpMode {
         private boolean initialized = false;
 
         double turnSpeed = 0.3;
+        double forward = 0.6;
 
         // actions are formatted via telemetry packets as below
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
             // powers on motor, if it is not on
             if (!initialized) {
-                setTurn(reverse ? -turnSpeed:turnSpeed);
+                fTurn(reverse ? -turnSpeed:turnSpeed, forward);
                 reverse = !reverse;
                 sleep(300);
             }
@@ -623,9 +625,28 @@ public class MetalMastersBlue extends LinearOpMode {
                 BL.setPower(fPwr);
                 FR.setPower(fPwr);
                 BR.setPower(fPwr);
-                sleep(250);
+                sleep(500);
             }
             return false;
+        }
+    }
+
+    class intakeOn implements Action {
+        private boolean initialized = false;
+        private long startTimeMs = 0;
+
+        public intakeOn() {}
+
+        @Override
+        public boolean run(@NonNull TelemetryPacket packet) {
+            if (!initialized) {
+                SorterLeft.setPower(1);
+                SorterRight.setPower(1);
+                Intake.setPower(1);
+                //Indexer.setPower(1);
+                initialized = true;
+            }
+                return false;
         }
     }
 
@@ -681,6 +702,13 @@ public class MetalMastersBlue extends LinearOpMode {
         BL.setPower(pwr);
         FR.setPower(-pwr);
         BR.setPower(-pwr);
+    }
+
+    private void fTurn(double pwr, double f) {
+        FL.setPower(pwr + f);
+        BL.setPower(pwr + f);
+        FR.setPower(-pwr + f);
+        BR.setPower(-pwr + f);
     }
 
 }
