@@ -31,7 +31,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 @Config
 @Autonomous(name = "MetalMastersBlue", group = "Autonomous")
-public class MetalMastersBlue extends LinearOpMode {
+public class BLUE_MnM extends LinearOpMode {
 
     boolean red = false;
 
