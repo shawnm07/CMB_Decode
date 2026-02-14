@@ -191,11 +191,11 @@ public class AutoBlueV2FG12NOGATE extends LinearOpMode {
         TrajectoryActionBuilder ShootPos2 = PickUpPos2.endTrajectory().fresh()
 //                .lineToY(-32, new TranslationalVelConstraint(85.0)) //38
 //                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(202), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
-                .strafeToLinearHeading(new Vector2d(-16, -16), Math.toRadians(-136), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
+                .strafeToLinearHeading(new Vector2d(-13, -13), Math.toRadians(-136), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
 
         TrajectoryActionBuilder PickUpPos3 = ShootPos2.endTrajectory().fresh()
 //                .splineToLinearHeading(new Pose2d(-23,-59.5, Math.toRadians(270)), Math.toRadians(270));
-                .strafeToLinearHeading(new Vector2d(-23,-59.5), Math.toRadians(270));
+                .strafeToLinearHeading(new Vector2d(-20,-59.5), Math.toRadians(270));
 
         TrajectoryActionBuilder ShootPos3 = PickUpPos3.endTrajectory().fresh()
                 //far
@@ -241,7 +241,6 @@ public class AutoBlueV2FG12NOGATE extends LinearOpMode {
                         ),
                         new SleepAction(1.0),
                         shootAll2026Off(),
-                        new SleepAction(1.0),
 
                         new ParallelAction(
                                 intaketoShoot2026(10000),
