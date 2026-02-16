@@ -30,8 +30,8 @@ import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 @Config
-@Autonomous(name = "MetalMastersBlue", group = "Autonomous")
-public class BLUE_MnM extends LinearOpMode {
+@Autonomous(name = "TotallyBlueHex", group = "Autonomous")
+public class TotallyBlueHex extends LinearOpMode {
 
     boolean red = false;
 
@@ -234,7 +234,7 @@ public class BLUE_MnM extends LinearOpMode {
 //                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
 
         TrajectoryActionBuilder LoadingZone2 = ShootPos2.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(20, -70), Math.toRadians(320), new TranslationalVelConstraint(100.0)) //yused to be 200
+                .strafeToLinearHeading(new Vector2d(30, -70), Math.toRadians(320), new TranslationalVelConstraint(100.0)) //yused to be 200
                 .strafeToConstantHeading(new Vector2d(54.5, -73), new TranslationalVelConstraint(100.0)); //yused to be 200
 
         TrajectoryActionBuilder ShootPos3 = LoadingZone2.endTrajectory().fresh()
@@ -242,7 +242,7 @@ public class BLUE_MnM extends LinearOpMode {
 //                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
 
         TrajectoryActionBuilder LoadingZone3 = ShootPos3.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(20, -70), Math.toRadians(320), new TranslationalVelConstraint(100.0)) //yused to be 200
+                .strafeToLinearHeading(new Vector2d(30, -70), Math.toRadians(320), new TranslationalVelConstraint(100.0)) //yused to be 200
                 .strafeToConstantHeading(new Vector2d(54.5, -73), new TranslationalVelConstraint(100.0)); //yused to be 200
 
         TrajectoryActionBuilder ShootPos4 = LoadingZone3.endTrajectory().fresh()

@@ -67,10 +67,10 @@ public class AutoBlueV2CG9 extends LinearOpMode {
     public double d = 0;
     public double f = 13.5;
     public long farVel = 1540; //used to be 1540
-    public long closeVel = 1220;
+    public long closeVel = 1240;
     public long targVel;
     double farHood = 0.45; //used to be 0.4
-    double closeHood = 0.36;
+    double closeHood = 0.32;
 
 
 
@@ -96,7 +96,7 @@ public class AutoBlueV2CG9 extends LinearOpMode {
     public double aimPower = 0;
     public double maxAimDelta = 0.05;
     public double desiredAimPower = 0;
-    double txOffset = -2.5;
+    double txOffset = 2.5;
     double lastAimTime = 0;
     double movePower;
     double minAim = 0.08;
@@ -188,15 +188,16 @@ public class AutoBlueV2CG9 extends LinearOpMode {
         TrajectoryActionBuilder MovetoOpenGate = PickUpPos2.endTrajectory().fresh()
                 .strafeToConstantHeading(new Vector2d(-4, -61));
 
-        TrajectoryActionBuilder ShootPos2 = PickUpPos2.endTrajectory().fresh()
+        TrajectoryActionBuilder ShootPos2 = MovetoOpenGate.endTrajectory().fresh()
 
 //                .lineToY(-32, new TranslationalVelConstraint(85.0)) //38
 //                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(202), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
-                .strafeToLinearHeading(new Vector2d(-22, -13), Math.toRadians(-132), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
+                .strafeToLinearHeading(new Vector2d(-22, -14), Math.toRadians(-132), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
 
         TrajectoryActionBuilder PickUpPos3 = ShootPos2.endTrajectory().fresh()
 //                .splineToLinearHeading(new Pose2d(-23,-59.5, Math.toRadians(270)), Math.toRadians(270));
-                .strafeToLinearHeading(new Vector2d(-19,-60), Math.toRadians(270));
+//                .strafeToLinearHeading(new Vector2d(-19,-60), Math.toRadians(270));
+                 .strafeToLinearHeading(new Vector2d(-20,-57.5), Math.toRadians(270));
 
         TrajectoryActionBuilder ShootPos3 = PickUpPos3.endTrajectory().fresh()
                 //far
@@ -205,11 +206,11 @@ public class AutoBlueV2CG9 extends LinearOpMode {
 //                .turnTo(Math.toRadians(201)); //used to be 202
                 //close
                 //angle used to be 215
-                .strafeToLinearHeading(new Vector2d(-23, -15), Math.toRadians(-136), new TranslationalVelConstraint(75.0)); //x other option to be -19
-
+//                .strafeToLinearHeading(new Vector2d(-23, -15), Math.toRadians(-136), new TranslationalVelConstraint(75.0)); //x other option to be -19
+          .strafeToLinearHeading(new Vector2d(-22, -13), Math.toRadians(-132), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
 
         TrajectoryActionBuilder End = ShootPos3.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(-19, -60), Math.toRadians(270), new TranslationalVelConstraint(100.0));;
+                .strafeToLinearHeading(new Vector2d(-19, -57), Math.toRadians(270), new TranslationalVelConstraint(100.0));;
 
 
         waitForStart();
@@ -231,7 +232,6 @@ public class AutoBlueV2CG9 extends LinearOpMode {
                         ),
                         new SleepAction(1.0),
                         shootAll2026Off(),
-                        new SleepAction(1.0),
 
                         new ParallelAction(
                                 intaketoShoot2026(10000),
@@ -330,8 +330,8 @@ public class AutoBlueV2CG9 extends LinearOpMode {
         public boolean run(@NonNull TelemetryPacket packet) {
             // powers on motor, if it is not on
             if (!initialized) {
-                FWL.setVelocity(farVel);
-                FWR.setVelocity(farVel);
+                FWL.setVelocity(closeVel);
+                FWR.setVelocity(closeVel);
                 RHS.setPosition(farHood); //RHS REVERSED
                 LHS.setPosition(1-farHood);
                 initialized = true;

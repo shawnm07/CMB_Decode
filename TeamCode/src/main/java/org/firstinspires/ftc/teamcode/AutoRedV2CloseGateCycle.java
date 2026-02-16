@@ -30,10 +30,10 @@ import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 @Config
-@Autonomous(name = "MetalMastersRed", group = "Autonomous")
-public class RED_MnM extends LinearOpMode {
+@Autonomous(name = "AutoRedV2CloseGateCycle", group = "Autonomous")
+public class AutoRedV2CloseGateCycle extends LinearOpMode {
 
-    boolean red = true;
+    boolean red = false;
 
     private IMU imu;
     private DcMotor FR;
@@ -70,12 +70,11 @@ public class RED_MnM extends LinearOpMode {
     public long closeVel = 1220;
     public long targVel;
     double farHood = 0.45; //used to be 0.4
-    double closeHood = 0.36;
+    double closeHood = 0.27;
 
 
 
     boolean loaded = true; //used to be false
-    boolean reverse = false;
 
     long lastPressTime = 0;
     long debounceDelay = 200; // milliseconds, adjust as needed
@@ -173,186 +172,133 @@ public class RED_MnM extends LinearOpMode {
         Indexer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 //        Indexer.setDirection(DcMotor.Direction.REVERSE);
 
-        Pose2d initialPose = new Pose2d(62, 16, Math.toRadians(180)); //y used to be 64 new Pose2d(10, -53, Math.toRadians(90)
+        Pose2d initialPose = new Pose2d(-55, 10, Math.toRadians(130)); //y used to be 64 new Pose2d(10, -53, Math.toRadians(90)
         MecanumDrive drive = new MecanumDrive(hardwareMap, initialPose);
 
         TrajectoryActionBuilder MovetoShoot = drive.actionBuilder(initialPose)
-                .strafeToConstantHeading(new Vector2d(58, 16), new TranslationalVelConstraint(100))
-                .turnTo(Math.toRadians(160)); //used to be 202, 201
+                .strafeToLinearHeading(new Vector2d(-12.5, -17), Math.toRadians(135));
+//-21,16,-132
 
-//        TrajectoryActionBuilder PickUpPos2 = MovetoShoot.endTrajectory().fresh()
-////                .splineToLinearHeading(new Pose2d(2,-55, Math.toRadians(270)), Math.toRadians(270)); //x used to be 4
-//////                .lineToY(-55, new TranslationalVelConstraint(85.0)); //38
-//                .splineToLinearHeading(new Pose2d(17,23, Math.toRadians(90)), Math.toRadians(90), new TranslationalVelConstraint(75)) //x used to be 4
-//                .lineToY(56, new TranslationalVelConstraint(100)); // 25 35
-
+        TrajectoryActionBuilder PickUpPos2 = MovetoShoot.endTrajectory().fresh()
+//                .splineToLinearHeading(new Pose2d(2,-55, Math.toRadians(270)), Math.toRadians(270)); //x used to be 4
+////                .lineToY(-55, new TranslationalVelConstraint(85.0)); //38
+                .splineToLinearHeading(new Pose2d(17,10, Math.toRadians(90)), Math.toRadians(90), new TranslationalVelConstraint(40)); //x used to be 4
+//                .lineToY(22, new TranslationalVelConstraint(100)) // 25 35
+//                .lineToY(3, new TranslationalVelConstraint(100));
+//-7
 //        TrajectoryActionBuilder MovetoOpenGate = PickUpPos2.endTrajectory().fresh()
-//                .strafeToConstantHeading(new Vector2d(17,40), new TranslationalVelConstraint(85))
-//                .strafeToConstantHeading(new Vector2d(12, 49), new TranslationalVelConstraint(85));
-//        //5,61
+//                .strafeToConstantHeading(new Vector2d(10,17), new TranslationalVelConstraint(85))
+//                .strafeToConstantHeading(new Vector2d(12, -6), new TranslationalVelConstraint(85));
 
-//        TrajectoryActionBuilder ShootPos2 = PickUpPos2.endTrajectory().fresh()
+        TrajectoryActionBuilder ShootPos2 = PickUpPos2.endTrajectory().fresh()
 //                .lineToY(30, new TranslationalVelConstraint(90))
-////                .lineToY(-32, new TranslationalVelConstraint(85.0)) //38
-////                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(202), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
-//                .strafeToLinearHeading(new Vector2d(-15, 15), Math.toRadians(137), new TranslationalVelConstraint(90.0)) ;//used to be 202 //used to be 215 now its 2
-////        //-10,12,136
-//        TrajectoryActionBuilder PickUpPos3 = ShootPos2.endTrajectory().fresh()
-////                .splineToLinearHeading(new Pose2d(-23,-59.5, Math.toRadians(270)), Math.toRadians(270));
-//                .strafeToLinearHeading(new Vector2d(-6,25), Math.toRadians(90), new TranslationalVelConstraint(85))
-//                .strafeToLinearHeading(new Vector2d(-6,50), Math.toRadians(90), new TranslationalVelConstraint(85));
-//        //-8,59.5
-//        TrajectoryActionBuilder ShootPos3 = PickUpPos3.endTrajectory().fresh()
-//                //far
-////                .lineToY(-32, new TranslationalVelConstraint(85.0))
-////                .strafeToLinearHeading(new Vector2d(58, -18), Math.toRadians(215), new TranslationalVelConstraint(75.0)) //y used to be -16
-////                .turnTo(Math.toRadians(201)); //used to be 202
-//                //close
-//                //angle used to be 215
-//                .strafeToLinearHeading(new Vector2d(-7, 12), Math.toRadians(137), new TranslationalVelConstraint(75.0)); //x other option to be -19
-
-        TrajectoryActionBuilder PickUpPos1 = MovetoShoot.endTrajectory().fresh()
-
-                //old shoot 3rd from far
-//                .splineToLinearHeading(new Pose2d(25.5, -55, Math.toRadians(270)), Math.toRadians(270)); //x used to be 29.5
-//                .splineToLinearHeading(new Pose2d(29, -38, Math.toRadians(270)), Math.toRadians(270)) //x used to be 29.5
-//                .lineToY(-55, new TranslationalVelConstraint(85.0));
-                //new shoot 3rd from close
-                .strafeToLinearHeading(new Vector2d(41, 23), Math.toRadians(90), new TranslationalVelConstraint(85)) //x used to be 29.5 y usedx to be -38
-                .strafeToLinearHeading(new Vector2d(41.5, 54.5), Math.toRadians(90), new TranslationalVelConstraint(85));
-//                .lineToY(-55, new TranslationalVelConstraint(85.0));
-        //43,20:43,60
-        TrajectoryActionBuilder ShootPos1 = PickUpPos1.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(54, 13), Math.toRadians(160), new TranslationalVelConstraint(80.0)); //yused to be 200
-//                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
-        //58,16
-        TrajectoryActionBuilder LoadingZone1 = ShootPos1.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(56, 48), Math.toRadians(50), new TranslationalVelConstraint(80.0)) //yused to be 200
-                .strafeToLinearHeading(new Vector2d(68, 50), Math.toRadians(45), new TranslationalVelConstraint(40.0)); //yused to be 200
+//                .lineToY(-32, new TranslationalVelConstraint(85.0)) //38
+//                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(202), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
+                .strafeToLinearHeading(new Vector2d(-10, -20), Math.toRadians(145), new TranslationalVelConstraint(90.0)) ;
+//                .lineToY(-32, new TranslationalVelConstraint(85.0)) //38
+//                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(202), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
+//                .strafeToLinearHeading(new Vector2d(-22, 13), Math.toRadians(-132), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2
 
 
-        TrajectoryActionBuilder ShootPos2 = LoadingZone1.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(54, 13), Math.toRadians(165), new TranslationalVelConstraint(80.0)); //yused to be 200
-//                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
+        TrajectoryActionBuilder PickUpGate1 = ShootPos2.endTrajectory().fresh()
+//                .splineToLinearHeading(new Pose2d(-23,-59.5, Math.toRadians(270)), Math.toRadians(270));
+//                .strafeToLinearHeading(new Vector2d(-6,-5), Math.toRadians(90), new TranslationalVelConstraint(85))
+                .strafeToLinearHeading(new Vector2d(16,30), Math.toRadians(120), new TranslationalVelConstraint(85));
 
-        TrajectoryActionBuilder LoadingZone2 = ShootPos2.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(56, 50), Math.toRadians(50), new TranslationalVelConstraint(80.0)) //yused to be 200
-                .strafeToLinearHeading(new Vector2d(68, 54.5), Math.toRadians(45), new TranslationalVelConstraint(40.0)); //yused to be 200
+        TrajectoryActionBuilder ShootPos3 = PickUpGate1.endTrajectory().fresh()
+                .lineToY(28, new TranslationalVelConstraint(100))
+                .strafeToLinearHeading(new Vector2d(-1.5, -20), Math.toRadians(145), new TranslationalVelConstraint(75.0)); //x other option to be -19
+// -23, -14.5, 135
 
-        TrajectoryActionBuilder ShootPos3 = LoadingZone2.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(54, 13), Math.toRadians(175), new TranslationalVelConstraint(80.0)); //yused to be 200
-//                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
+        TrajectoryActionBuilder PickUpPos3 = ShootPos3.endTrajectory().fresh()
+//                .splineToLinearHeading(new Pose2d(-23,-59.5, Math.toRadians(270)), Math.toRadians(270));
+                .strafeToLinearHeading(new Vector2d(-6,17), Math.toRadians(90), new TranslationalVelConstraint(85));
 
-        TrajectoryActionBuilder LoadingZone3 = ShootPos3.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(56, 50), Math.toRadians(50), new TranslationalVelConstraint(80.0)) //yused to be 200
-                .strafeToLinearHeading(new Vector2d(68, 54.5), Math.toRadians(45), new TranslationalVelConstraint(40.0)); //yused to be 200
 
-        TrajectoryActionBuilder ShootPos4 = LoadingZone3.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(54, 13), Math.toRadians(160), new TranslationalVelConstraint(80.0)); //yused to be 200
-//                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
+//                .strafeToLinearHeading(new Vector2d(-6,-5), Math.toRadians(90), new TranslationalVelConstraint(85))
+//                .strafeToLinearHeading(new Vector2d(-6,17), Math.toRadians(90), new TranslationalVelConstraint(85));
+        //-8,59.5
+        TrajectoryActionBuilder ShootPos4 = PickUpPos3.endTrajectory().fresh()
+                //far
+//                .lineToY(-32, new TranslationalVelConstraint(85.0))
+//                .strafeToLinearHeading(new Vector2d(58, -18), Math.toRadians(215), new TranslationalVelConstraint(75.0)) //y used to be -16
+//                .turnTo(Math.toRadians(201)); //used to be 202
+                //close
+                //angle used to be 215
+                .strafeToLinearHeading(new Vector2d(-23, -16), Math.toRadians(140), new TranslationalVelConstraint(75.0)); //x other option to be -19
 
-        TrajectoryActionBuilder End = ShootPos1.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(45, 9), Math.toRadians(90), new TranslationalVelConstraint(100.0));;
-        //30,20,90
+
+        TrajectoryActionBuilder End = ShootPos4.endTrajectory().fresh()
+                .strafeToLinearHeading(new Vector2d(-4, 11), Math.toRadians(90), new TranslationalVelConstraint(100.0));;
+
 
         waitForStart();
 
         if (isStopRequested()) return;
 //        while (opModeIsActive()) {
         Actions.runBlocking(new SequentialAction(
+                        intaketoShoot2026(1000),
                         new ParallelAction(
                                 flyWheelFar(),
                                 MovetoShoot.build()
                         ),
-                        aimAction(250),
-                        new SleepAction(0.35), //used to be 2.0
+                        SetFW(closeVel),
+                        SetHood(closeHood),
+                        //new SleepAction(1.0), //used to be 2.0
                         new ParallelAction(
                                 aimAction(1000),
                                 shootAll2026()
                         ),
-                        new SleepAction(.5),
-
-                        SetFW(farVel),
-                        SetHood(farHood),
-
+                        new SleepAction(1.0),
                         shootAll2026Off(),
-                        //new SleepAction(1.0),
+                        new SleepAction(1.0),
 
                         new ParallelAction(
                                 intaketoShoot2026(10000),
-                                PickUpPos1.build() //CHANGED
+                                PickUpPos2.build() //CHANGED
                         ),
 
-                        ShootPos1.build(), //CHANGED
+                        SetFW(closeVel),
+                        SetHood(closeHood),
+
+                        ShootPos2.build(), //CHANGED
 
                         intaketoShoot2026Off(),
-                        aimAction(500),
                         new ParallelAction(
                                 aimAction(1000),
                                 shootAll2026()
                         ),
-                        new SleepAction(.75),
-
-                        SetFW(farVel),
-                        SetHood(farHood),
+                        new SleepAction(1.0),
 
                         new ParallelAction(
                                 intaketoShoot2026(10000),
-                                LoadingZone1.build()
+                                PickUpGate1.build()
                         ),
-
-                        Wiggle(),
-                        pushForward(),
-                        ShootPos2.build(),
-
-                        intaketoShoot2026Off(),
-                        aimAction(500),
-                        new ParallelAction(
-                                aimAction(1000),
-                                new SleepAction(0.25),
-                                shootAll2026()
-                        ),
-                        new SleepAction(.75),
-
-                        SetFW(farVel),
-                        SetHood(farHood),
-
-                        new ParallelAction(
-                                intaketoShoot2026(10000),
-                                LoadingZone2.build()
-                        ),
-
-                        Wiggle(),
-                        pushForward(),
+                        new SleepAction(0.2),
                         ShootPos3.build(),
 
                         intaketoShoot2026Off(),
-                        aimAction(500),
                         new ParallelAction(
                                 aimAction(1000),
-                                new SleepAction(0.25),
                                 shootAll2026()
                         ),
-                        new SleepAction(0.75),
-//
-//                        SetFW(farVel),
-//                        SetHood(farHood),
-//
-//                        new ParallelAction(
-//                                intaketoShoot2026(10000),
-//                                LoadingZone3.build()
-//                        ),
-//                        Wiggle(),
-//                        pushForward(),
-//                        ShootPos4.build(),
-//
-//                        intaketoShoot2026Off(),
-//                        new ParallelAction(
-//                                aimAction(1000),
-//                                shootAll2026()
-//                        ),
-//                        new SleepAction(1.0),
+                        new SleepAction(1.0),
 
+                        SetFW(closeVel),
+                        SetHood(closeHood),
+
+                        new ParallelAction(
+                                intaketoShoot2026(10000),
+                                PickUpPos3.build()
+                        ),
+                        ShootPos4.build(),
+
+                        intaketoShoot2026Off(),
+                        new ParallelAction(
+                                aimAction(1000),
+                                shootAll2026()
+                        ),
+                        new SleepAction(1.0),
                         End.build()
                 )
         );
@@ -392,9 +338,6 @@ public class RED_MnM extends LinearOpMode {
     public Action SetHood(double pos) {
         return new SetHood(pos);
     }
-
-    public Action Wiggle(){ return new Wiggle();}
-    public Action pushForward() {return new pushForward();}
 
     class FlyWheelFar implements Action {
         // checks if the lift motor has been powered on
@@ -465,7 +408,6 @@ public class RED_MnM extends LinearOpMode {
 
             if (DR.getDistance(DistanceUnit.CM) < STOP_DIST_CM || elapsed >= timeoutMs) {
                 Indexer.setPower(0);
-                loaded = true;
                 return false;
             }
             return true;
@@ -500,7 +442,7 @@ public class RED_MnM extends LinearOpMode {
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
             if (FWL.getVelocity() < Math.abs(targVel-50)) { //used to be 100
-                loaded = false;
+
                 return true;
             }
             // powers on motor, if it is not on
@@ -556,7 +498,7 @@ public class RED_MnM extends LinearOpMode {
         private final double pos;
 
         public SetHood(double pos) {this.pos = pos; }
-
+        
         @Override
         public boolean run(@NonNull TelemetryPacket packet) {
             if (!initialized) {
@@ -590,44 +532,6 @@ public class RED_MnM extends LinearOpMode {
             return (elapsed <= timeoutMs) && Math.abs(tx) > 1;
         }
 
-    }
-
-    class Wiggle implements Action {
-        // checks if the lift motor has been powered on
-        private boolean initialized = false;
-
-        double turnSpeed = 0.3;
-
-        // actions are formatted via telemetry packets as below
-        @Override
-        public boolean run(@NonNull TelemetryPacket packet) {
-            // powers on motor, if it is not on
-            if (!initialized) {
-                setTurn(reverse ? -turnSpeed:turnSpeed);
-                reverse = !reverse;
-                sleep(300);
-            }
-            if (loaded) setTurn(0);
-            return !loaded;
-        }
-
-    }
-
-    class pushForward implements Action {
-        private boolean initialized = false;
-        double fPwr = 0.6;
-        @Override
-        public boolean run(@NonNull TelemetryPacket packet) {
-            // powers on motor, if it is not on
-            if (!initialized) {
-                FL.setPower(fPwr);
-                BL.setPower(fPwr);
-                FR.setPower(fPwr);
-                BR.setPower(fPwr);
-                sleep(250);
-            }
-            return false;
-        }
     }
 
     public double Aim() {
@@ -666,7 +570,6 @@ public class RED_MnM extends LinearOpMode {
         telemetry.addData("ta", llr != null ? llr.getTa() : 0);
         telemetry.addData("aimPower", aimPower);
         telemetry.addLine("\n");
-        telemetry.addData("LOADED", loaded);
 
 
         return power;
@@ -683,5 +586,6 @@ public class RED_MnM extends LinearOpMode {
         FR.setPower(-pwr);
         BR.setPower(-pwr);
     }
+
 
 }

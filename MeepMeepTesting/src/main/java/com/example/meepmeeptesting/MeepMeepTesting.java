@@ -19,23 +19,33 @@ public class MeepMeepTesting {
                  .build();
 
         // 12 Gate Far Red
-        myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(62, 16, Math.toRadians(180)))
-                .strafeToConstantHeading(new Vector2d(58, 16))
-                .turnTo(Math.toRadians(160)) //used to be 202
-                .splineToLinearHeading(new Pose2d(15,38, Math.toRadians(90)), Math.toRadians(90)) //x used to be 4
-                .lineToY(60, new TranslationalVelConstraint(85.0)) //38
-                .strafeToConstantHeading(new Vector2d(15,50))
-                .strafeToConstantHeading(new Vector2d(5, 61))
-                .strafeToConstantHeading(new Vector2d(5, 35))
-                .strafeToLinearHeading(new Vector2d(50, 16), Math.toRadians(160), new TranslationalVelConstraint(85.0)) //used to be 202
-                .turnTo(Math.toRadians(161))
-                .splineToLinearHeading(new Pose2d(-21,59, Math.toRadians(90)), Math.toRadians(90))
-//                .lineToY(58, new TranslationalVelConstraint(85.0))
-                .strafeToLinearHeading(new Vector2d(50, 18), Math.toRadians(160), new TranslationalVelConstraint(75.0)) //y used to be -16
-                .turnTo(Math.toRadians(161)) //used to be 202
-                .splineToLinearHeading(new Pose2d(29, 61, Math.toRadians(90)), Math.toRadians(90)) //x used to be 29.5
-                .strafeToLinearHeading(new Vector2d(58, 16), Math.toRadians(160), new TranslationalVelConstraint(85.0))
-                .strafeToLinearHeading(new Vector2d(40, 16), Math.toRadians(90), new TranslationalVelConstraint(100.0))
+        myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(-64.5, -46, Math.toRadians(-126)))
+                .strafeToLinearHeading(new Vector2d(-21, -16), Math.toRadians(-132))
+                .splineToLinearHeading(new Pose2d(5,-32, Math.toRadians(270)), Math.toRadians(270)) //x used to be 4
+                .lineToY(-60, new TranslationalVelConstraint(85.0))
+                .strafeToConstantHeading(new Vector2d(5, -40))
+                .strafeToLinearHeading(new Vector2d(-22, -14), Math.toRadians(-132), new TranslationalVelConstraint(75.0))//used to be 202 //used to be 215 now its 2
+                .splineToLinearHeading(new Pose2d(10, -58, Math.toRadians(-147.8)), Math.toRadians(89), new TranslationalVelConstraint(100))
+
+
+
+
+//                .strafeToConstantHeading(new Vector2d(58, 16))
+//                .turnTo(Math.toRadians(160)) //used to be 202
+//                .splineToLinearHeading(new Pose2d(15,38, Math.toRadians(90)), Math.toRadians(90)) //x used to be 4
+//                .lineToY(60, new TranslationalVelConstraint(85.0)) //38
+//                .strafeToConstantHeading(new Vector2d(15,50))
+//                .strafeToConstantHeading(new Vector2d(5, 61))
+//                .strafeToConstantHeading(new Vector2d(5, 35))
+//                .strafeToLinearHeading(new Vector2d(50, 16), Math.toRadians(160), new TranslationalVelConstraint(85.0)) //used to be 202
+//                .turnTo(Math.toRadians(161))
+//                .splineToLinearHeading(new Pose2d(-21,59, Math.toRadians(90)), Math.toRadians(90))
+////                .lineToY(58, new TranslationalVelConstraint(85.0))
+//                .strafeToLinearHeading(new Vector2d(50, 18), Math.toRadians(160), new TranslationalVelConstraint(75.0)) //y used to be -16
+//                .turnTo(Math.toRadians(161)) //used to be 202
+//                .splineToLinearHeading(new Pose2d(29, 61, Math.toRadians(90)), Math.toRadians(90)) //x used to be 29.5
+//                .strafeToLinearHeading(new Vector2d(58, 16), Math.toRadians(160), new TranslationalVelConstraint(85.0))
+//                .strafeToLinearHeading(new Vector2d(40, 16), Math.toRadians(90), new TranslationalVelConstraint(100.0))
 //        myBot.runAction(myBot.getDrive().actionBuilder(new Pose2d(-64.5, -46, Math.toRadians(-126)))
 //                .strafeToLinearHeading(new Vector2d(-21, -16), Math.toRadians(-132))
 //                .splineToLinearHeading(new Pose2d(5,-38, Math.toRadians(270)), Math.toRadians(270)) //x used to be 4
