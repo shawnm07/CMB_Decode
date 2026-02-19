@@ -198,7 +198,7 @@ public class AutoRedV2FG12 extends LinearOpMode {
         //-10,12,136
         TrajectoryActionBuilder PickUpPos3 = ShootPos2.endTrajectory().fresh()
 //                .splineToLinearHeading(new Pose2d(-23,-59.5, Math.toRadians(270)), Math.toRadians(270));
-                .strafeToLinearHeading(new Vector2d(-6,25), Math.toRadians(90), new TranslationalVelConstraint(85))
+//                .strafeToLinearHeading(new Vector2d(-6,25), Math.toRadians(90), new TranslationalVelConstraint(85))
                 .strafeToLinearHeading(new Vector2d(-6,50), Math.toRadians(90), new TranslationalVelConstraint(85));
         //-8,59.5
         TrajectoryActionBuilder ShootPos3 = PickUpPos3.endTrajectory().fresh()
@@ -222,7 +222,7 @@ public class AutoRedV2FG12 extends LinearOpMode {
 //                .lineToY(-55, new TranslationalVelConstraint(85.0));
         //43,20:43,60
         TrajectoryActionBuilder ShootPos1 = PickUpPos1.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(54, 13), Math.toRadians(160), new TranslationalVelConstraint(80.0)); //yused to be 200
+                .strafeToLinearHeading(new Vector2d(54, 13), Math.toRadians(165), new TranslationalVelConstraint(80.0)); //yused to be 200
 //                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
         //58,16
         TrajectoryActionBuilder End = ShootPos1.endTrajectory().fresh()

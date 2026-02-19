@@ -203,10 +203,12 @@ public class AutoRedV2CloseGateCycle extends LinearOpMode {
         TrajectoryActionBuilder PickUpGate1 = ShootPos2.endTrajectory().fresh()
 //                .splineToLinearHeading(new Pose2d(-23,-59.5, Math.toRadians(270)), Math.toRadians(270));
 //                .strafeToLinearHeading(new Vector2d(-6,-5), Math.toRadians(90), new TranslationalVelConstraint(85))
-                .strafeToLinearHeading(new Vector2d(16,30), Math.toRadians(120), new TranslationalVelConstraint(85));
+                .strafeToLinearHeading(new Vector2d(16,30), Math.toRadians(120), new TranslationalVelConstraint(85))
+                .turnTo(Math.toRadians(90));
+
 
         TrajectoryActionBuilder ShootPos3 = PickUpGate1.endTrajectory().fresh()
-                .lineToY(28, new TranslationalVelConstraint(100))
+//                .lineToY(28, new TranslationalVelConstraint(100))
                 .strafeToLinearHeading(new Vector2d(-1.5, -20), Math.toRadians(145), new TranslationalVelConstraint(75.0)); //x other option to be -19
 // -23, -14.5, 135
 

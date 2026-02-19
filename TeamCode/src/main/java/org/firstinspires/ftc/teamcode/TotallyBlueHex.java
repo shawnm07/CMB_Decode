@@ -227,7 +227,7 @@ public class TotallyBlueHex extends LinearOpMode {
         //58,16
         TrajectoryActionBuilder LoadingZone1 = ShootPos1.endTrajectory().fresh()
                 .strafeToLinearHeading(new Vector2d(45, -70), Math.toRadians(320), new TranslationalVelConstraint(100.0)) //yused to be 200
-                .strafeToConstantHeading(new Vector2d(54.5, -73), new TranslationalVelConstraint(100.0)); //yused to be 20
+                .strafeToConstantHeading(new Vector2d(55, -73), new TranslationalVelConstraint(100.0)); //yused to be 20
 
         TrajectoryActionBuilder ShootPos2 = LoadingZone1.endTrajectory().fresh()
                 .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(190), new TranslationalVelConstraint(100.0)); //yused to be 200
@@ -235,7 +235,7 @@ public class TotallyBlueHex extends LinearOpMode {
 
         TrajectoryActionBuilder LoadingZone2 = ShootPos2.endTrajectory().fresh()
                 .strafeToLinearHeading(new Vector2d(30, -70), Math.toRadians(320), new TranslationalVelConstraint(100.0)) //yused to be 200
-                .strafeToConstantHeading(new Vector2d(54.5, -73), new TranslationalVelConstraint(100.0)); //yused to be 200
+                .strafeToConstantHeading(new Vector2d(55, -73), new TranslationalVelConstraint(100.0)); //yused to be 200
 
         TrajectoryActionBuilder ShootPos3 = LoadingZone2.endTrajectory().fresh()
                 .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(186), new TranslationalVelConstraint(100.0)); //yused to be 200
@@ -243,7 +243,7 @@ public class TotallyBlueHex extends LinearOpMode {
 
         TrajectoryActionBuilder LoadingZone3 = ShootPos3.endTrajectory().fresh()
                 .strafeToLinearHeading(new Vector2d(30, -70), Math.toRadians(320), new TranslationalVelConstraint(100.0)) //yused to be 200
-                .strafeToConstantHeading(new Vector2d(54.5, -73), new TranslationalVelConstraint(100.0)); //yused to be 200
+                .strafeToConstantHeading(new Vector2d(55, -73), new TranslationalVelConstraint(100.0)); //yused to be 200
 
         TrajectoryActionBuilder ShootPos4 = LoadingZone3.endTrajectory().fresh()
                 .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(190), new TranslationalVelConstraint(100.0)); //yused to be 200
@@ -274,7 +274,7 @@ public class TotallyBlueHex extends LinearOpMode {
                         //new SleepAction(1.0),
 
                         new ParallelAction(
-                                intaketoShoot2026(5000),
+                                intaketoShoot2026(3500),
                                 PickUpPos1.build() //CHANGED
                         ),
 
@@ -332,7 +332,7 @@ public class TotallyBlueHex extends LinearOpMode {
                         SetHood(farHood),
 
                         new ParallelAction(
-                                intaketoShoot2026(10000),
+                                intaketoShoot2026(2000),
                                 LoadingZone3.build()
                         ),
                         Wiggle(),
@@ -619,7 +619,7 @@ public class TotallyBlueHex extends LinearOpMode {
                 BL.setPower(fPwr);
                 FR.setPower(fPwr);
                 BR.setPower(fPwr);
-                sleep(500);
+                sleep(100);
             }
             return false;
         }

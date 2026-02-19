@@ -192,7 +192,7 @@ public class AutoRedV2FG12LoadingZone extends LinearOpMode {
                 .strafeToConstantHeading(new Vector2d(12, 49), new TranslationalVelConstraint(85));
         //5,61
 
-        TrajectoryActionBuilder ShootPos2 = PickUpPos2.endTrajectory().fresh()
+        TrajectoryActionBuilder ShootPos2 = MovetoOpenGate.endTrajectory().fresh()
                 .lineToY(30, new TranslationalVelConstraint(90))
 //                .lineToY(-32, new TranslationalVelConstraint(85.0)) //38
 //                .strafeToLinearHeading(new Vector2d(58, -16), Math.toRadians(202), new TranslationalVelConstraint(75.0)) ;//used to be 202 //used to be 215 now its 2

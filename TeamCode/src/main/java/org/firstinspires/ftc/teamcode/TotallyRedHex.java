@@ -218,29 +218,29 @@ public class TotallyRedHex extends LinearOpMode {
 //                .splineToLinearHeading(new Pose2d(29, -38, Math.toRadians(270)), Math.toRadians(270)) //x used to be 29.5
 //                .lineToY(-55, new TranslationalVelConstraint(85.0));
                 //new shoot 3rd from close
-                .strafeToLinearHeading(new Vector2d(41, 23), Math.toRadians(90), new TranslationalVelConstraint(85)) //x used to be 29.5 y usedx to be -38
-                .strafeToLinearHeading(new Vector2d(41.5, 54.5), Math.toRadians(90), new TranslationalVelConstraint(85));
+//                .strafeToLinearHeading(new Vector2d(41, 23), Math.toRadians(90), new TranslationalVelConstraint(85)) //x used to be 29.5 y usedx to be -38
+                .splineToLinearHeading(new Pose2d(41.5, 54.5, Math.toRadians(90)), Math.toRadians(90), new TranslationalVelConstraint(100));
 //                .lineToY(-55, new TranslationalVelConstraint(85.0));
         //43,20:43,60
         TrajectoryActionBuilder ShootPos1 = PickUpPos1.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(54, 13), Math.toRadians(160), new TranslationalVelConstraint(80.0)); //yused to be 200
+                .strafeToLinearHeading(new Vector2d(54, 13), Math.toRadians(160), new TranslationalVelConstraint(100.0)); //yused to be 200
 //                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
         //58,16
         TrajectoryActionBuilder LoadingZone1 = ShootPos1.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(43, 48), Math.toRadians(50), new TranslationalVelConstraint(80.0)) //yused to be 200
-                .strafeToLinearHeading(new Vector2d(68, 50), Math.toRadians(45), new TranslationalVelConstraint(40.0)); //yused to be 200
+                .strafeToLinearHeading(new Vector2d(43, 48), Math.toRadians(50), new TranslationalVelConstraint(100.0)) //yused to be 200
+                .strafeToLinearHeading(new Vector2d(68, 50), Math.toRadians(45), new TranslationalVelConstraint(100.0)); //yused to be 200
 
 
         TrajectoryActionBuilder ShootPos2 = LoadingZone1.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(54, 13), Math.toRadians(175), new TranslationalVelConstraint(80.0)); //yused to be 200
+                .strafeToLinearHeading(new Vector2d(54, 13), Math.toRadians(175), new TranslationalVelConstraint(100.0)); //yused to be 200
 //                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
 
         TrajectoryActionBuilder LoadingZone2 = ShootPos2.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(43, 50), Math.toRadians(50), new TranslationalVelConstraint(80.0)) //yused to be 200
-                .strafeToLinearHeading(new Vector2d(68, 54.5), Math.toRadians(45), new TranslationalVelConstraint(40.0)); //yused to be 200
+                .strafeToLinearHeading(new Vector2d(43, 50), Math.toRadians(50), new TranslationalVelConstraint(100.0)) //yused to be 200
+                .strafeToLinearHeading(new Vector2d(68, 54.5), Math.toRadians(45), new TranslationalVelConstraint(100.0)); //yused to be 200
 
         TrajectoryActionBuilder ShootPos3 = LoadingZone2.endTrajectory().fresh()
-                .strafeToLinearHeading(new Vector2d(54, 13), Math.toRadians(175), new TranslationalVelConstraint(80.0)); //yused to be 200
+                .strafeToLinearHeading(new Vector2d(54, 13), Math.toRadians(175), new TranslationalVelConstraint(100.0)); //yused to be 200
 //                .strafeToLinearHeading(new Vector2d(62, -16), Math.toRadians(215)); // used to be 215
 
         TrajectoryActionBuilder LoadingZone3 = ShootPos3.endTrajectory().fresh()
@@ -264,12 +264,12 @@ public class TotallyRedHex extends LinearOpMode {
                                 flyWheelFar(),
                                 MovetoShoot.build()
                         ),
-                        new SleepAction(0.5), //used to be 2.0
+//                        new SleepAction(0.5), //used to be 2.0
                         new ParallelAction(
                                 aimAction(1000),
                                 shootAll2026()
                         ),
-                        new SleepAction(0.5),
+                        new SleepAction(1),
 
                         SetFW(farVel),
                         SetHood(farHood),
@@ -285,12 +285,12 @@ public class TotallyRedHex extends LinearOpMode {
                         ShootPos1.build(), //CHANGED
 
                         intaketoShoot2026Off(),
-                        aimAction(500),
+//                        aimAction(500),
                         new ParallelAction(
                                 aimAction(1000),
                                 shootAll2026()
                         ),
-                        new SleepAction(.75),
+                        new SleepAction(1),
 
                         SetFW(farVel),
                         SetHood(farHood),
@@ -305,7 +305,7 @@ public class TotallyRedHex extends LinearOpMode {
                         ShootPos2.build(),
 
                         intaketoShoot2026Off(),
-                        aimAction(500),
+//                        aimAction(500),
                         new ParallelAction(
                                 aimAction(1000),
                                 new SleepAction(0.25),
@@ -326,7 +326,7 @@ public class TotallyRedHex extends LinearOpMode {
                         ShootPos3.build(),
 
                         intaketoShoot2026Off(),
-                        aimAction(500),
+//                        aimAction(500),
                         new ParallelAction(
                                 aimAction(1000),
                                 new SleepAction(0.25),
@@ -334,23 +334,23 @@ public class TotallyRedHex extends LinearOpMode {
                         ),
                         new SleepAction(0.75),
 //
-//                        SetFW(farVel),
-//                        SetHood(farHood),
-//
-//                        new ParallelAction(
-//                                intaketoShoot2026(10000),
-//                                LoadingZone3.build()
-//                        ),
-//                        Wiggle(),
-//                        pushForward(),
-//                        ShootPos4.build(),
-//
-//                        intaketoShoot2026Off(),
-//                        new ParallelAction(
-//                                aimAction(1000),
-//                                shootAll2026()
-//                        ),
-//                        new SleepAction(1.0),
+                        SetFW(farVel),
+                        SetHood(farHood),
+
+                        new ParallelAction(
+                                intaketoShoot2026(10000),
+                                LoadingZone3.build()
+                        ),
+                        Wiggle(),
+                        pushForward(),
+                        ShootPos4.build(),
+
+                        intaketoShoot2026Off(),
+                        new ParallelAction(
+                                aimAction(1000),
+                                shootAll2026()
+                        ),
+                        new SleepAction(0.75),
 
                         End.build()
                 )
